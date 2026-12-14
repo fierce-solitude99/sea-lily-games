@@ -128,7 +128,7 @@ function foe(id,name,art,col,t,o={}){t=t<2?t:2+(t-2)*TUNE.k;ENEMIES[id]={name,ar
  xp:Math.round(6*Math.pow(1.42,t)*(o.xpM||1)),gold:Math.round(6*Math.pow(1.27,t)*(o.goldM||1)),skills:o.skills||['attack'],weak:o.weak||[],resist:o.resist||[],drop:o.drop,boss:!!o.boss,scale:o.scale||1,music:o.music,phase2:o.phase2,ai:o.ai}}
 const BOSS={hpM:5.5,atkM:1,magM:1,defM:1.1,xpM:7,goldM:10,boss:1};
 // Kelp Shallows (tier 0-1.2)
-foe('snapclaw','Snapclaw','crab',['#ff6b4a','#c2452d'],0,{skills:['attack','pinch'],drop:['kelp',.2]});
+foe('snapclaw','Snapclaw','crab',['#ff6b4a','#c2452d'],0,{hpM:.85,atkM:.9,skills:['attack','pinch'],drop:['kelp',.2]});
 foe('drift_jelly','Drift Jelly','jelly',['#ff9ad5','#ffd6e3'],.4,{skills:['attack','sting'],hpM:.85,drop:['sand_dollar',.15]});
 foe('kelp_eel','Kelp Eel','eel',['#6fbf73','#2f6a3a'],.8,{skills:['attack','bite'],spdM:1.3});
 foe('spine_urchin','Spine Urchin','urchin',['#7b5cff','#c9b8ff'],1.1,{skills:['attack','spines'],defM:1.5,hpM:.9,weak:['ice']});
@@ -141,12 +141,12 @@ foe('rust_urchin','Rust Urchin','urchin',['#b5651d','#ffcf8a'],2.3,{skills:['spi
 foe('cutthroat','Cutthroat Fish','fish',['#8fa3b5','#d0dbe5'],2.6,{skills:['bite','attack'],spdM:1.25,drop:['pearl_tonic',.1]});
 foe('captain','Captain Drowned','captain',['#a9c8d8','#7fe3f0'],3.1,{...BOSS,hpM:4.2,skills:['cutlass','broadside','attack','drain'],weak:['light']});
 // Midnight Trench (tier 3.6-5)
-foe('gulper','Gulper','angler',['#2b2f4a','#8cf0ff'],4.1,{skills:['gulp','attack','lure'],scale:.75});
-foe('watcher','Watcher','eye',['#5a2a6a','#ff3d6e'],4.4,{skills:['eyebeam','attack'],weak:['light'],drop:['sea_grape',.2]});
-foe('shade','Lantern Shade','ghost',['#6a7fd0','#8cf0ff'],4.7,{skills:['drain','wail'],weak:['light'],resist:['dark']});
-foe('abyss_slug','Abyss Slug','slug',['#3a4a7a','#8cf0ff'],5.0,{skills:['slime','attack'],hpM:1.3,weak:['fire']});
-foe('trench_knight','Trench Knight','knight',['#3b4f6b','#8cf0ff'],5.4,{skills:['attack','slam'],defM:1.4,drop:['pearl_tonic',.15]});
-foe('warden','Lantern Warden','angler',['#1d2238','#ffd166'],5.9,{...BOSS,scale:1.5,skills:['gulp','lure','swallow','attack'],weak:['ice']});
+foe('gulper','Gulper','angler',['#2b2f4a','#8cf0ff'],3.5,{skills:['gulp','attack','lure'],scale:.75});
+foe('watcher','Watcher','eye',['#5a2a6a','#ff3d6e'],3.8,{skills:['eyebeam','attack'],weak:['light'],drop:['sea_grape',.2]});
+foe('shade','Lantern Shade','ghost',['#6a7fd0','#8cf0ff'],4.1,{skills:['drain','wail'],weak:['light'],resist:['dark']});
+foe('abyss_slug','Abyss Slug','slug',['#3a4a7a','#8cf0ff'],4.4,{skills:['slime','attack'],hpM:1.3,weak:['fire']});
+foe('trench_knight','Trench Knight','knight',['#3b4f6b','#8cf0ff'],4.8,{skills:['attack','slam'],defM:1.4,drop:['pearl_tonic',.15]});
+foe('warden','Lantern Warden','angler',['#1d2238','#ffd166'],5.5,{...BOSS,scale:1.5,skills:['gulp','lure','swallow','attack'],weak:['ice']});
 // Ember Vents (tier 5.5-6.8)
 foe('cinder_crab','Cinder Crab','crab',['#d94a2a','#ffb347'],5.3,{skills:['pinch','fireball'],resist:['fire'],weak:['water','ice']});
 foe('magma_slug','Magma Slug','slug',['#b03a1a','#ffcf4a'],5.6,{skills:['slime','fireball'],hpM:1.3,resist:['fire'],weak:['water','ice']});
@@ -166,14 +166,14 @@ foe('imp_lord','Imp Lord','imp',['#b02a4a','#ffd166'],8.4,{skills:['hellfire','f
 foe('brim_golem','Brimstone Golem','golem',['#3a1a2a','#ff3d6e'],8.7,{skills:['slam','cleave'],defM:1.5,hpM:1.2,weak:['water','ice']});
 foe('gate_warden','Gate Warden','knight',['#4a1a3a','#ff3d6e'],9.0,{skills:['cleave','curse','slam'],defM:1.3,weak:['light'],drop:['star_grape',.15]});
 foe('wail_jelly','Wailing Jelly','jelly',['#9a2a5a','#ff8fab'],9.3,{skills:['wail','sting'],weak:['ice'],drop:['phoenix',.08]});
-foe('duke','Abyss Duke','duke',['#4a0d18','#ffd166'],9.8,{...BOSS,skills:['hellfire','bargain','cleave','curse'],weak:['light','water'],
+foe('duke','Abyss Duke','duke',['#4a0d18','#ffd166'],9.1,{...BOSS,skills:['hellfire','bargain','cleave','curse'],weak:['light','water'],
  phase2:{text:'The Abyss Duke laughs and his wounds knit shut with fire!',skills:['hellfire','bargain','regen','cleave']}});
 // Hollow Throne (tier 10-11)
 foe('hollow_knight','Hollow Knight','knight',['#2a1a3a','#b388ff'],9.05,{skills:['slam','cleave','curse'],defM:1.35,weak:['light']});
 foe('void_eye','Void Eye','eye',['#1a0a2a','#b388ff'],9.35,{skills:['eyebeam','void_storm'],weak:['light'],drop:['star_grape',.2]});
 foe('hollow_shade','Hollow Shade','ghost',['#3a2a5a','#b388ff'],9.65,{skills:['drain','wail','hollow'],weak:['light'],resist:['dark']});
 foe('null_slug','Null Slug','slug',['#2a1a3a','#b388ff'],9.95,{skills:['slime','hollow'],hpM:1.35,weak:['fire','light'],drop:['deep_kelp',.25]});
-foe('hollow_king','The Hollow King','king',['#2a1438','#b388ff'],10.9,{...BOSS,hpM:4.6,music:'final',skills:['crown','hollow','void_storm','attack'],weak:['light'],resist:['dark'],
+foe('hollow_king','The Hollow King','king',['#2a1438','#b388ff'],10.7,{...BOSS,hpM:4.6,music:'final',skills:['crown','hollow','void_storm','attack'],weak:['light'],resist:['dark'],
  phase2:{text:'The crown shatters. A hollow heart opens in the King\'s chest, starving and enormous.',stats:{atk:0},skills:['heartbeat','swallow','void_storm','crown']}});
 (()=>{const k=ENEMIES.hollow_king;k.phase2.stats={atk:Math.round(k.atk*1.08),mag:Math.round(k.mag*1.1),spd:k.spd+3}})();
 
@@ -213,7 +213,7 @@ const MAPS={
    E(21,11,'shrine',{solid:true,sprite:'shrine'}),
    E(9,3,'sign',{solid:true,script:S1('','North: Kelp Shallows. East: Merrow Current (closed).')})]},
  shallows:{name:'Kelp Shallows',sub:'Chapter 1',theme:'kelp',music:'field',seed:1201,w:52,h:40,rooms:13,deco:.07,
-  enc:{min:11,max:18,groups:[['snapclaw'],['snapclaw','snapclaw'],['drift_jelly'],['drift_jelly','snapclaw'],['kelp_eel'],['kelp_eel','drift_jelly'],['spine_urchin'],['spine_urchin','snapclaw']]},
+  enc:{min:11,max:18,groups:[['snapclaw'],['snapclaw'],['snapclaw','snapclaw'],['drift_jelly'],['drift_jelly','snapclaw'],['kelp_eel'],['kelp_eel'],['spine_urchin'],['kelp_eel','drift_jelly']]},
   back:['lumen',12,1],next:['wreck',null,null],boss:{sprite:'thorneel',script:'bossBramble',flag:'b1'},
   chests:['kelp','sand_dollar',30,'gear:sera:w','pearl_tonic','kelp'],
   npcs:[{name:'Lost Diver',look:{type:'merfolk',col:'#c97b5a',tail:'#5aa0c9'},script:'shallowsDiver'},{name:'Sea Slug Pilgrim',look:{type:'fish',col:'#c77dff'},script:'pilgrim'}]},
@@ -249,7 +249,7 @@ const MAPS={
    E(17,4,'shrine',{solid:true,sprite:'shrine'})],onEnter:'glimmerArrive'},
  trench:{name:'Midnight Trench',sub:'Chapter 3',theme:'trench',music:'deep',seed:3301,w:60,h:46,rooms:16,deco:.06,dark:'rgba(2,4,12,.93)',
   enc:{min:12,max:18,groups:[['gulper'],['gulper','watcher'],['watcher','watcher'],['shade'],['shade','gulper'],['abyss_slug'],['abyss_slug','watcher'],['trench_knight'],['trench_knight','shade']]},
-  back:['glimmer',12,13],next:['vents',null,null],boss:{sprite:'angler',script:'bossWarden',flag:'b3'},
+  back:['glimmer',12,13],next:['glimmer',12,11],boss:{sprite:'angler',script:'bossWarden',flag:'b3'},
   chests:['gear:nyx:w',150,'star_grape','gear:sera:w','pearl_tonic','phoenix','gear:pip:w',120,'deep_kelp'],
   npcs:[{name:'Dim Lantern',look:{type:'lantern',col:'#2a3a6a'},script:'trenchLantern'},{name:'Blind Fish',look:{type:'fish',col:'#8a8aa0'},script:'blindFish'}]},
  vents:{name:'Ember Vents',sub:'Chapter 4',theme:'vents',music:'vents',seed:4409,w:60,h:46,rooms:16,deco:.07,tint:'rgba(255,80,20,.05)',
@@ -284,12 +284,12 @@ const MAPS={
   enc:{min:12,max:18,groups:[['imp_lord'],['imp_lord','ash_imp'],['brim_golem'],['brim_golem','imp_lord'],['gate_warden'],['gate_warden','lost_soul'],['wail_jelly'],['wail_jelly','wail_jelly'],['bone_knight','imp_lord']]},
   back:['wharf',20,7],next:['throne',null,null],boss:{sprite:'duke',script:'bossDuke',flag:'b5'},
   chests:['gear:pip:w',400,'tide_feast','gear:sera:w','star_grape','phoenix','gear:nyx:w','lily_tear','deep_kelp'],
-  npcs:[{name:'Chained Merrow',look:{type:'merfolk',col:'#5a4a6a',tail:'#4a6a7a'},script:'chained'},{name:'Gate Imp',look:{type:'imp',col:'#a02a4a'},script:'gateImp'}]},
+  npcs:[{name:'Tally',look:{type:'imp',col:'#a03a3a'},near:1,script:async A=>{await A.say('Tally','Psst! Followed you down. Can\'t let my best customers run out of supplies, can I?');await A.shop('wharf')}},{name:'Chained Merrow',look:{type:'merfolk',col:'#5a4a6a',tail:'#4a6a7a'},script:'chained'},{name:'Gate Imp',look:{type:'imp',col:'#a02a4a'},script:'gateImp'}]},
  throne:{name:'The Hollow Throne',sub:'Chapter 6',theme:'throne',music:'throne',battleMusic:'battle2',seed:7717,w:64,h:50,rooms:18,deco:.06,dark:'rgba(5,0,10,.82)',
   enc:{min:13,max:19,groups:[['hollow_knight'],['hollow_knight','void_eye'],['void_eye','void_eye'],['hollow_shade'],['hollow_shade','hollow_knight'],['null_slug'],['null_slug','void_eye'],['hollow_shade','void_eye','hollow_shade']]},
   back:['wharf',21,6],boss:{sprite:'king',script:'bossKing',flag:'b6'},
   chests:['gear:sera:a','gear:sera:w','gear:pip:w','gear:nyx:w','lily_tear',500,'tide_feast','star_grape','phoenix'],
-  npcs:[{name:'Echo of the Lily',look:{type:'ghost'},script:'echo1'},{name:'Hollow Child',look:{type:'ghost'},script:'echo2'}]}};
+  npcs:[{name:'Tally',look:{type:'imp',col:'#a03a3a'},near:1,script:async A=>{await A.say('Tally','Psst! Followed you down. Can\'t let my best customers run out of supplies, can I?');await A.shop('wharf')}},{name:'Echo of the Lily',look:{type:'ghost'},script:'echo1'},{name:'Hollow Child',look:{type:'ghost'},script:'echo2'}]}};
 const START={map:'lumen',x:7,y:10};
 
 // ---------------- story ----------------
@@ -361,7 +361,7 @@ const SCRIPTS={
  bossWarden:async A=>{await A.say('','Out of the black, a light appears. Then another, and another: dozens of stolen lanterns, glowing inside a mouth the size of a cave.');
   await A.say('Lantern Warden','MORE… LIGHTS… That dark one I cannot see. But the pink one… delicious…');await A.say('Nyx','Hey, ugly! You can\'t see my light? Then you won\'t see this coming!');
   await A.battle({groups:['warden']});A.set('b3');await A.say('','The Warden bursts like a lantern bag. A hundred lights float up toward Glimmerhold.');
-  await A.say('Nyx','They\'re going home. All of them.');await A.say('Pip','Not ALL of them. Look, the pink light keeps sinking. Toward that heat.');await A.say('','A crack in the trench floor glows orange. A current of hot water rushes down into it.');A.save()},
+  await A.say('Nyx','They\'re going home. All of them.');await A.say('Pip','Not ALL of them. Look, the pink light keeps sinking. Toward that heat.');await A.say('','A crack in the trench floor glows orange. A current of hot water rushes down into it.');await A.say('Nyx','Let\'s go back up to Glimmerhold first. I want to see the lights. Then we follow that current down.');A.save()},
  ventHermit:lines('Vent Hermit',['Hot enough to cook a crab! Ha! Don\'t touch the orange bits.','The big serpent in the deepest vent swallowed something pink last night. Gave it a tummy ache. It\'s been thrashing ever since.']),
  scorched:lines('Scorched Diver',['I followed a bright light down here. Every time I got close, the floor shook.','I think there\'s something under the sea floor. Something hollow.']),
  bossLeviathan:async A=>{await A.say('','The vent explodes. A serpent of cooling magma rises from the glow, the pink light flickering in its belly.');await A.say('Magma Leviathan','THE KING… PROMISED… WARMTH. GIVE… IT… BACK!');

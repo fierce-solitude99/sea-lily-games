@@ -82,7 +82,7 @@ const idx=(x,y)=>y*W+x,nb=i=>{const x=i%W,y=i/W|0,r=[];for(let dy=-1;dy<=1;dy++)
 const pad3=n=>(n<0?'-'+String(-n).padStart(2,'0'):String(Math.min(999,n)).padStart(3,'0'));
 function newGame(){({w:W,h:H,m:M}=LV[lvl]);document.querySelectorAll('.menu button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lvl));
  cells=Array.from({length:W*H},()=>({mine:false,n:0,open:false,flag:false}));state='ready';opened=0;flags=0;clearInterval(timer);$('time').textContent='000';$('mines').textContent=pad3(M);$('face').textContent='🐠';
- const avail=Math.min(innerWidth-40,560),s=Math.max(26,Math.min(36,Math.floor(avail/W)));const B=$('board');B.style.setProperty('--s',s+'px');B.style.gridTemplateColumns=`repeat(${W},${s}px)`;
+ const avail=Math.min(innerWidth-48,560),s=Math.max(18,Math.min(36,Math.floor(avail/W)));const B=$('board');B.style.setProperty('--s',s+'px');B.style.gridTemplateColumns=`repeat(${W},${s}px)`;
  B.innerHTML=cells.map((_,i)=>`<button class="c" data-i="${i}" aria-label="Hidden"></button>`).join('');
  const b=store.get('ms.best.'+lvl,null);$('best').textContent=b?`Best time (${lvl}): ${b}s`:`No best time yet for ${lvl}.`}
 function plant(safe){const ban=new Set([safe,...nb(safe)]);let placed=0;while(placed<M){const i=Math.random()*W*H|0;if(cells[i].mine||ban.has(i))continue;cells[i].mine=true;placed++}

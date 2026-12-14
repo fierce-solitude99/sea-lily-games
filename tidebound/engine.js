@@ -87,7 +87,7 @@ function stats(id){const C=CHARS[id],s=G.chars[id],L=s.lv-1,g=G.gear[id]||{w:0,a
 function skillsOf(id){return CHARS[id].skills.filter(([l])=>G.chars[id].lv>=l).map(([,s])=>s)}
 const xpNext=L=>Math.round(10*Math.pow(L,1.9)+10);
 function healAll(){for(const id of G.party){const s=stats(id);G.chars[id].hp=s.hp;G.chars[id].mp=s.mp;G.chars[id].st={}}}
-function join(id){const lv=Math.max(G.chars[id].lv,G.chars.sera.lv-1);G.chars[id].lv=lv;G.chars[id].xp=0;if(!G.party.includes(id))G.party.push(id);const s=stats(id);G.chars[id].hp=s.hp;G.chars[id].mp=s.mp;
+function join(id){const lv=Math.max(G.chars[id].lv,G.chars.sera.lv);G.chars[id].lv=lv;G.chars[id].xp=0;if(!G.party.includes(id))G.party.push(id);const s=stats(id);G.chars[id].hp=s.hp;G.chars[id].mp=s.mp;
  const best=Math.max(...G.party.filter(p=>p!==id).map(p=>G.gear[p].w));G.gear[id]={w:Math.min(best,GEAR.weapon[id].length-1),a:G.gear.sera.a};const s2=stats(id);G.chars[id].hp=s2.hp;G.chars[id].mp=s2.mp}
 function saveGame(){G.map=M.id;G.x=P.x;G.y=P.y;G.dir=P.dir;store.set('tb.save',G);lastSave=JSON.parse(JSON.stringify(G))}
 

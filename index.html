@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b4f6c">
+<title>Sea Lily Games</title>
+<meta name="description" content="Three free little browser games from Sea Lily Games: a video game quote quiz, a Dracula typing trainer and a spelling game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@700;800&family=IM+Fell+English+SC&family=Courier+Prime:wght@400;700&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#03203a;--sea:#0b4f6c;--pink:#ff7fa8;--lav:#c9a7ff;--blush:#ffd6e3;--core:#ff4f8b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:#fff;font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;min-height:min(92vh,760px);background:linear-gradient(var(--sea),var(--deep));overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 16px 56px;text-align:center}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{position:relative;margin:0;font:900 clamp(44px,11vw,84px)/1.05 Nunito,sans-serif;text-shadow:4px 4px 0 rgba(255,79,139,.7);white-space:nowrap}
+.hero h1 span{display:inline-block;animation:wave 2.2s ease-in-out infinite}
+@keyframes wave{50%{transform:translateY(-8px)}}
+.hero p{position:relative;margin:14px 0 26px;font-size:clamp(17px,4vw,21px);font-weight:700;color:var(--blush)}
+.dive{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:30px;background:var(--pink);color:var(--deep);font-weight:900;font-size:18px;text-decoration:none;box-shadow:0 6px 0 var(--core)}
+.dive:active{transform:translateY(4px);box-shadow:0 2px 0 var(--core)}
+</style>
+<header class="hero">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <h1 aria-label="Sea Lily Games" id="title"></h1>
+  <p>Three little games. Free, right in your browser.</p>
+  <a class="dive" href="#games">Pick a game <span aria-hidden="true">↓</span></a>
+</header>
+
+<style>
+main{background:var(--deep);padding:56px 16px 24px}
+.games{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px}
+.g{display:flex;flex-direction:column;text-decoration:none;border-radius:22px;overflow:hidden;transition:transform .15s}
+.g:hover{transform:translateY(-4px)}
+.g .art{height:230px;position:relative;display:grid;place-items:center;overflow:hidden}
+.g .txt{padding:22px 22px 24px;flex:1;display:flex;flex-direction:column;gap:10px}
+.g h2{margin:0;font-size:28px;line-height:1.1}
+.g p{margin:0;flex:1}
+.g .go{align-self:flex-start;margin-top:6px;min-height:48px;display:inline-flex;align-items:center;padding:0 22px;font-weight:800;font-size:17px}
+/* quote game: arcade */
+.q{background:#15151c;border:4px solid #f4f2ff;font-family:'JetBrains Mono',monospace}
+.q .art{background:#101014}
+.q .plate{position:absolute;left:28px;top:26px;background:#ff5b4a;color:#fff;border:3px solid #f4f2ff;padding:5px 12px;font-weight:800;font-size:14px;z-index:1}
+.q .box{position:absolute;left:16px;right:16px;top:52px;border:3px solid #f4f2ff;background:#15151c;padding:22px 16px 14px;font-weight:700;font-size:17px;line-height:1.35}
+.q .box small{display:block;margin-top:8px;font:500 13px system-ui,sans-serif;color:#a8a4ba}
+.q canvas{position:absolute;bottom:12px;left:0}
+.q .road{position:absolute;bottom:12px;left:0;right:0;height:2px;background:rgba(168,164,186,.4)}
+.q h2{color:#ff5b4a;font-weight:800}
+.q p{font:500 16px/1.5 Nunito,sans-serif;color:#d8d5e6}
+.q .go{background:#ff5b4a;color:#fff;border:3px solid #000;box-shadow:4px 4px 0 #000}
+/* night typist: castle */
+.n{background:#f3ece2;color:#24161a}
+.n .art{background:#2a0d14;color:#f3ece2;padding:0 26px}
+.n .type{font:700 clamp(19px,4.6vw,23px)/1.5 'Courier Prime',monospace;min-height:3em;width:100%}
+.n .type .k{color:#f3ece2}.n .type .r{color:#7a5e62}.n .type i{border-left:3px solid #ff3355;margin-left:-1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{border-color:transparent}}
+.n .wpm{position:absolute;right:18px;top:14px;font:700 14px 'Courier Prime',monospace;color:#d9a3ad}
+.n h2{font:400 34px 'IM Fell English SC',Georgia,serif}
+.n .go{background:#b3122e;color:#fff;border-radius:12px;font-family:'IM Fell English SC',Georgia,serif;font-size:21px;font-weight:400}
+/* missing letters: lagoon */
+.m{background:#fdfaf3;color:#16323a}
+.m .art{background:#0e6e7a}
+.m .tiles{display:flex;gap:clamp(3px,1vw,6px);flex-wrap:wrap;justify-content:center;padding:0 12px}
+.m .t{width:clamp(28px,8.4vw,40px);height:clamp(42px,11vw,54px);display:grid;place-items:center;border-radius:10px;background:#e7f4f4;color:#16323a;font:600 30px Fredoka,sans-serif}
+.m .t.b{background:transparent;border:3px dashed #ff6b4a;color:#fff}
+.m .t.b.f{background:#1f9d6b;border:0;color:#fff;animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes pop{from{transform:scale(.5)}}
+.m .say{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#fdfaf3;color:#16323a;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap}
+.m h2{font:600 30px Fredoka,sans-serif}
+.m .go{background:#ff6b4a;color:#fff;border-radius:16px;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+</style>
+<main id="games">
+<div class="games">
+  <a class="g q" href="that-game-quote-game/">
+    <div class="art" aria-hidden="true"><span class="plate" id="qName">???</span><div class="box"><span id="qText">“It’s dangerous to go alone! Take this.”</span><small id="qGame">from ???</small></div><div class="road"></div><canvas id="biker"></canvas></div>
+    <div class="txt"><h2>THAT Game Quote Game</h2><p>Who said it, which game is it from, or what’s the missing word? 200 famous lines, three modes, ten themes and a chatty biker who never uses the brakes.</p><span class="go">Play ▶</span></div>
+  </a>
+  <a class="g n" href="night-typist/">
+    <div class="art" aria-hidden="true"><span class="wpm" id="nWpm">0 WPM</span><div class="type" id="nType"></div></div>
+    <div class="txt"><h2>Night Typist</h2><p>How fast can you type by candlelight? Race the clock through passages from Bram Stoker’s <i>Dracula</i>, or paste in any text you like.</p><span class="go">Begin</span></div>
+  </a>
+  <a class="g m" href="missing-letters/">
+    <div class="art" aria-hidden="true"><span class="say">🔊 “necessary”</span><div class="tiles" id="mTiles"></div></div>
+    <div class="txt"><h2>Missing Letters</h2><p>Fill in the tricky letters, or hear a word read aloud and spell the whole thing. Four levels, from everyday words to spelling-bee finals.</p><span class="go">Start spelling</span></div>
+  </a>
+</div>
+</main>
+
+<style>
+footer{background:var(--deep);padding:28px 16px 48px;text-align:center;color:#9fc3cf;font-size:15px}
+footer .tip{max-width:640px;margin:0 auto 18px;padding:16px 20px;border-radius:16px;background:rgba(255,255,255,.06);color:#e6f4f8}
+footer .tip b{color:var(--pink)}
+footer small{display:block;max-width:640px;margin:0 auto;font-size:13px;line-height:1.5}
+</style>
+<footer>
+  <div class="tip"><b>Play like an app:</b> open a game on your phone, then tap Share → <b>Add to Home Screen</b> (iPhone) or ⋮ → <b>Add to Home screen</b> (Android). On Windows, use Edge or Chrome’s <b>Install</b> option.</div>
+  <small>Works on iPhone, Android and Windows. Scores are saved on your own device. Video game quotes belong to their respective owners. <i>Dracula</i> (1897) is in the public domain; text from Project Gutenberg. All music and sounds are made in code.</small>
+  <small style="margin-top:12px">© Sea Lily Games</small>
+</footer>
+
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// wavy title
+const title=document.getElementById('title');
+title.innerHTML=[...'Sea Lily Games'].map((c,i)=>`<span style="animation-delay:${(-i*.14).toFixed(2)}s">${c===' '?'&nbsp;':c}</span>`).join('');
+
+// sea lily + bubbles (from the game's splash screen)
+const cv=document.getElementById('sea'),c=cv.getContext('2d');
+function lily(cx,cy,s,e){c.lineCap='round';c.lineJoin='round';c.strokeStyle='#b86b8e';c.lineWidth=5*s;c.beginPath();c.moveTo(cx,cy);for(let k=1;k<=9;k++)c.lineTo(cx+Math.sin(e*2+k*.6)*4*s,cy+k*12*s);c.stroke();
+ for(let i=0;i<10;i++){const fr=i/9;let a=-Math.PI*.95+fr*Math.PI*.9+Math.sin(e*2.2+i)*.07;const curl=fr<.5?1:-1;let x=cx,y=cy;const pts=[[x,y]];
+  for(let k=0;k<14;k++){const st=(9-k*.35)*s;a+=curl*(.02+k*.011);x+=Math.cos(a)*st;y+=Math.sin(a)*st;pts.push([x,y])}
+  c.strokeStyle='rgba(255,214,227,.85)';c.lineWidth=1.6*s;c.lineCap='butt';
+  for(let k=1;k<pts.length-1;k++){const aa=Math.atan2(pts[k+1][1]-pts[k][1],pts[k+1][0]-pts[k][0]),len=9*(1-k/14)*s+2*s;for(const sd of[-1,1]){const pa=aa+sd*1.1;c.beginPath();c.moveTo(pts[k][0],pts[k][1]);c.lineTo(pts[k][0]+Math.cos(pa)*len,pts[k][1]+Math.sin(pa)*len);c.stroke()}}
+  c.lineCap='round';c.strokeStyle=i%2===0?'#ff7fa8':'#c9a7ff';c.lineWidth=4*s;c.beginPath();pts.forEach(([px,py],j)=>j?c.lineTo(px,py):c.moveTo(px,py));c.stroke()}
+ c.fillStyle='#ff4f8b';c.beginPath();c.ellipse(cx,cy+s,12*s,10*s,0,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(cx-2*s,cy-3*s,4*s,3*s,0,0,Math.PI*2);c.fill()}
+const t0=performance.now();
+function drawSea(){const e=(performance.now()-t0)/1000,d=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.2;
+ for(let i=0;i<26;i++){const sd=i*1.37,x=W*(Math.sin(sd*12.9)+1)/2,sp=25+(i%5)*14,tr=(e*sp+sd*90)%(H+60),y=H+20-tr,r=2+i%4;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke()}
+ const land=Math.min(1,e/1.8),ea=reduce?1:1-(1-land)**3,s=Math.min(W,520)/400*1.45;
+ lily(W/2+Math.sin(e*1.6)*18*(1-ea*.7),-140+(H*.3+140)*ea,s,reduce?0:e);
+ if(!reduce)requestAnimationFrame(drawSea)}
+drawSea();addEventListener('resize',()=>{if(reduce)drawSea()});
+
+// quote game card: the biker rides back and forth, quotes reveal their speaker
+const B=["..........HHHH..........",".........HHHHVV.........",".........HHHHVV.........","..........RRRR..........",".........RRRRRR...KK....","........RRRRRRRRKKK.....","....BBBBBRRRRBBBBB......","...BBBBBBBBBBBBBBBBB....","..KKKK..BBBBBBB..KKKK...",".KK..KK..KKKKK..KK..KK..",".K.OO.K.........K.OO.K..",".KK..KK.........KK..KK..","..KKKK...........KKKK..."];
+const COL={H:'#ff5b4a',B:'#ff5b4a',V:'#101014',R:'#f4f2ff',K:'#000',O:'#a8a4ba'};
+const bc=document.getElementById('biker'),bx=bc.getContext('2d'),px=3,bw=B[0].length*px,bh=(B.length+1)*px,dd=Math.min(2,devicePixelRatio||1);
+bc.width=bw*dd;bc.height=bh*dd;bc.style.width=bw+'px';bc.style.height=bh+'px';
+const qArt=bc.parentElement;let bxPos=0,dir=1;
+function drawBike(){const hop=Math.floor(performance.now()/55)%2;bx.setTransform(dd,0,0,dd,0,0);bx.clearRect(0,0,bw,bh);
+ for(let r=0;r<B.length;r++)for(let k=0;k<B[r].length;k++){const ch=B[r][k];if(ch==='.')continue;bx.fillStyle=COL[ch];bx.fillRect(k*px,r*px+(hop?0:px),px+.5,px+.5)}
+ const W=qArt.clientWidth;bxPos+=dir*1.1;if(bxPos>W-bw-10){dir=-1}if(bxPos<10){dir=1}
+ bc.style.transform=`translateX(${bxPos}px) scaleX(${dir})`;if(!reduce)requestAnimationFrame(drawBike)}
+bxPos=20;drawBike();
+const QS=[["It’s dangerous to go alone! Take this.","Old Man","The Legend of Zelda"],["Hey! Listen!","Navi","Ocarina of Time"],["Do a barrel roll!","Peppy Hare","Star Fox 64"],["Objection!","Phoenix Wright","Ace Attorney"],["War. War never changes.","Narrator","Fallout"],["Finish the fight.","Tagline","Halo 3"]];
+let qi=0;const qn=document.getElementById('qName'),qt=document.getElementById('qText'),qg=document.getElementById('qGame');
+function cycleQ(){const[t,s,g]=QS[qi];qt.textContent=`“${t}”`;qn.textContent='???';qg.textContent='from ???';
+ setTimeout(()=>{qn.textContent=s;qg.textContent='from '+g},1800);qi=(qi+1)%QS.length}
+cycleQ();if(!reduce)setInterval(cycleQ,4200);
+
+// night typist card: a line types itself out, with one slip
+const LINE='Listen to them - the children of the night. What music they make!';
+const ty=document.getElementById('nType'),wp=document.getElementById('nWpm');let pos=0,slip=false,startT=0;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function drawType(){ty.innerHTML=`<span class="k">${esc(LINE.slice(0,pos))}</span>${slip?'<span style="color:#ff3355;background:#4a1020">x</span>':''}<i></i><span class="r">${esc(LINE.slice(pos+(slip?1:0)))}</span>`}
+function tick(){if(pos===0)startT=performance.now();
+ if(!slip&&pos===18&&Math.random()<.9&&!tick.did){slip=true;tick.did=true}else if(slip){slip=false}else pos++;
+ const sec=(performance.now()-startT)/1000;wp.textContent=sec>1?Math.round(pos/5/(sec/60))+' WPM':'0 WPM';drawType();
+ if(pos>=LINE.length){setTimeout(()=>{pos=0;tick.did=false;drawType();setTimeout(tick,600)},2200);return}
+ setTimeout(tick,slip?380:55+Math.random()*90)}
+if(reduce){pos=LINE.length;drawType()}else{drawType();setTimeout(tick,800)}
+
+// missing letters card: the blanks fill in
+const WORD='necessary',BL=[3,5];const mt=document.getElementById('mTiles');
+function drawTiles(filled){mt.innerHTML=[...WORD].map((ch,i)=>{const b=BL.indexOf(i);if(b<0)return`<span class="t">${ch}</span>`;return b<filled?`<span class="t b f">${ch}</span>`:`<span class="t b"></span>`}).join('')}
+let f=0;drawTiles(reduce?2:0);
+if(!reduce)setInterval(()=>{f=(f+1)%4;drawTiles(Math.min(f,2))},1100);
+}
+</script>
+</body>
+</html>

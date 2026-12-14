@@ -4,6 +4,7 @@ Small browser games. They run on iPhone, Android and Windows in any modern brows
 
 | Game | What it is |
 | --- | --- |
+| [Deep Bloom](deep-bloom/) | **The Sea Lily game.** Sink through the ocean zones, catch plankton, dodge predators and bloom on the seafloor. New daily dive every day. |
 | [THAT Game Quote Game](that-game-quote-game/) | Guess who said a video game quote, which game it's from, or the missing word. Laid back, Timed and Speed run modes, 10 themes, chiptune music, and secrets on the controller icon. |
 | [Night Typist](night-typist/) | Typing speed trainer using passages from Bram Stoker's *Dracula*, or any text you paste in. |
 | [Missing Letters](missing-letters/) | Spelling game: fill in the tricky letters, or hear a word and spell all of it. |

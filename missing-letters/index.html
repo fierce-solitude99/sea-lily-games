@@ -73,8 +73,8 @@ body[data-skin=pocket] .big,body[data-skin=midnight] .big{color:var(--card)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:800}
 .bar b{font:600 24px Fredoka,sans-serif;display:block;line-height:1}
 .bar div{min-width:70px}
-.word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 18px}
-.t{width:clamp(30px,8.4vw,52px);height:clamp(42px,11vw,66px);display:grid;place-items:center;border-radius:10px;background:var(--tile);font:600 clamp(24px,7vw,40px) Fredoka,sans-serif;text-transform:lowercase}
+.word{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g,6px);margin:10px 0 18px}
+.t{width:var(--tw,clamp(30px,8.4vw,52px));height:calc(var(--tw,clamp(30px,8.4vw,52px)) * 1.27);display:grid;place-items:center;border-radius:clamp(6px,calc(var(--tw,40px) * .2),10px);background:var(--tile);font:600 calc(var(--tw,clamp(30px,8.4vw,52px)) * .77) Fredoka,sans-serif;text-transform:lowercase}
 .t.b{border:3px dashed var(--acc);background:transparent}
 .t.b.cur{border-style:solid;animation:pulse 1s infinite}
 .t.g{background:var(--ok);color:#fff}
@@ -156,7 +156,344 @@ pr[e]tty|The garden looks ___ in spring.
 of[t]en|We ___ go swimming in summer.
 ans[w]er|Raise your hand to ___ the question.
 clim[b]|Cats like to ___ trees.
-w[a]nt|Do you ___ some juice?`,
+w[a]nt|Do you ___ some juice?
+ab[ou]t|Tell me ___ your day at school.
+a[f]ter|We can play ___ dinner.
+a[l]ways|My dog ___ wags his tail when I come home.
+an[y]|Do you have ___ crayons I can borrow?
+ar[ou]nd|We walked ___ the lake.
+ask[ed]|She ___ her teacher a question.
+aw[ay]|The bird flew ___.
+b[ea]ch|We built a sandcastle at the ___.
+b[ea]r|A brown ___ caught a fish in the river.
+b[ee]n|I have ___ waiting all day.
+be[f]ore|Wash your hands ___ you eat.
+beg[i]n|Let's ___ the race on three.
+bl[ue]|The sky is bright ___ today.
+b[oa]t|We rowed the ___ across the pond.
+b[o]dy|Exercise keeps your ___ strong.
+bo[ugh]t|Mom ___ milk at the store.
+br[ea]d|I like toast made from wheat ___.
+br[ea]kfast|We eat eggs for ___.
+bro[th]er|My little ___ loves dinosaurs.
+b[uy]|I want to ___ a new kite.
+bu[s]y|The store was very ___ on Saturday.
+ca[tch]|Can you ___ the ball?
+ch[i]ldren|The ___ played tag at recess.
+c[ir]cle|Draw a ___ around the right answer.
+cl[ea]n|Please ___ up your room.
+cl[o]thes|Put your dirty ___ in the basket.
+c[o]lor|Red is my favorite ___.
+c[o]me|Can you ___ to my party?
+c[oo]kie|I dunked my ___ in milk.
+c[ou]ntry|Canada is a large ___.
+d[augh]ter|The queen had one ___.
+d[oe]s|___ your cat like fish?
+d[o]ne|Are you ___ with your homework?
+d[oo]r|Please close the ___ behind you.
+dr[ea]m|I had a funny ___ last night.
+dr[aw]|Can you ___ a picture of a horse?
+ear[l]y|We woke up ___ to see the sunrise.
+[ea]rth|We live on planet ___.
+ea[s]y|This puzzle is too ___.
+[ei]ght|A spider has ___ legs.
+[e]very|I brush my teeth ___ day.
+[ey]es|Close your ___ and make a wish.
+f[a]mily|My whole ___ came to dinner.
+fa[th]er|My ___ taught me to ride a bike.
+fav[o]rite|Pizza is my ___ food.
+f[ie]ld|The cows ate grass in the ___.
+f[ir]st|She came in ___ place.
+fl[ew]|The plane ___ over the clouds.
+fl[ow]er|A bee landed on the ___.
+f[ou]nd|I ___ a penny on the sidewalk.
+fo[u]r|A dog has ___ legs.
+fr[ui]t|Apples and bananas are kinds of ___.
+fu[nn]y|The clown was really ___.
+g[i]ve|Please ___ me a turn.
+g[oe]s|The bus ___ by our house.
+gr[ea]t|You did a ___ job!
+gr[ee]n|Grass is ___.
+gr[ou]p|Our ___ made a poster together.
+gu[e]ss|Can you ___ my age?
+ha[l]f|Cut the sandwich in ___.
+h[ea]d|Put a hat on your ___.
+h[ea]rd|I ___ a noise outside.
+h[ea]rt|Your ___ beats faster when you run.
+he[ll]o|Say ___ to your new classmate.
+h[ou]se|Our ___ has a red door.
+h[ow]|___ old are you?
+hun[g]ry|I'm ___, can we eat?
+i[s]land|The pirates sailed to a tiny ___.
+j[ui]ce|I drink orange ___ with breakfast.
+[k]nee|I scraped my ___ on the sidewalk.
+[k]nife|Use a ___ to spread the butter.
+[k]nock|___ on the door before you come in.
+l[ea]rn|We ___ new words every week.
+l[ea]ve|We ___ for the zoo at nine.
+li[s]ten|___ to the birds singing.
+l[oo]k|___ both ways before crossing.
+m[a]ny|How ___ cookies are left?
+m[ea]t|The lion ate the ___.
+mi[gh]t|It ___ rain later.
+m[o]ney|I saved my ___ in a piggy bank.
+m[o]nth|My birthday is next ___.
+m[o]ther|My ___ makes the best soup.
+m[ou]se|The cat chased a ___.
+m[ou]th|Open your ___ and say ahh.
+mu[ch]|How ___ does it cost?
+n[ea]r|Is the park ___ your house?
+n[ei]ghbor|Our ___ has a big dog.
+n[e]ver|I will ___ forget this day.
+n[ew]|I got ___ shoes.
+n[oi]se|The thunder made a loud ___.
+n[o]thing|There is ___ in the box.
+of[f]|Turn ___ the lights.
+on[c]e|I have only been there ___.
+[o]ne|I have ___ sister.
+o[th]er|Use your ___ hand.
+[ou]r|This is ___ new car.
+p[a]per|Write your name on the ___.
+p[ea]ch|A ___ is fuzzy on the outside.
+p[ie]ce|May I have a ___ of cake?
+pl[ea]se|Say ___ and thank you.
+pu[sh]|___ the door to open it.
+p[u]t|___ your toys away.
+qu[ee]n|The ___ wore a golden crown.
+qui[ck]|The ___ fox jumped over the log.
+r[ea]d|I like to ___ before bed.
+r[ea]dy|Are you ___ to go?
+r[igh]t|Turn ___ at the corner.
+r[ou]nd|A ball is ___.
+s[ai]l|We will ___ across the bay.
+s[ay]s|She ___ she is tired.
+sc[a]ry|The movie was too ___.
+s[ea]|Fish swim in the ___.
+s[ea]son|Winter is the coldest ___.
+s[ee]d|Plant the ___ in the dirt.
+s[e]ven|There are ___ days in a week.
+sh[oe]|I lost my left ___.
+sh[ou]ld|You ___ wear a coat.
+sis[t]er|My big ___ plays soccer.
+si[g]n|Stop at the red ___.
+sk[y]|The ___ turned pink at sunset.
+sl[ee]p|Babies ___ a lot.
+sm[i]le|Her ___ lit up the room.
+s[o]n|The farmer's ___ helps with the cows.
+s[oo]n|We will be home ___.
+s[ou]p|Hot ___ is good on a cold day.
+sp[ea]k|Please ___ up so we can hear you.
+st[o]ry|Read me a ___.
+st[ai]rs|Walk up the ___ to the attic.
+str[ee]t|We live on a quiet ___.
+s[u]gar|Add a spoon of ___ to the tea.
+s[u]re|Are you ___ you locked the door?
+sw[i]m|Fish ___ in the pond.
+t[a]ble|Set the plates on the ___.
+ta[l]k|Let's ___ about your trip.
+t[ea]cher|Our ___ reads us a story every day.
+t[ea]m|Our ___ won the game.
+t[ee]th|Brush your ___ twice a day.
+th[e]re|Put the box over ___.
+th[ey]|___ went to the park together.
+th[i]nk|I ___ it will snow.
+th[ou]ght|I ___ you were asleep.
+thr[ee]|A triangle has ___ sides.
+thr[ow]|___ the ball to me.
+t[i]red|I'm ___ after the long walk.
+t[o]day|___ is my birthday!
+to[g]ether|Let's work ___.
+t[oo]|Can I come ___?
+t[ou]ch|Don't ___ the hot stove.
+t[ow]n|Our ___ has one library.
+tr[ai]n|The ___ whistled as it left the station.
+tr[ee]|The cat climbed the ___.
+tr[ue]|Is that story ___?
+t[w]o|I have ___ hands.
+un[c]le|My ___ is my dad's brother.
+ve[r]y|It is ___ cold outside.
+v[oi]ce|She has a lovely singing ___.
+wa[l]k|Let's ___ to the park.
+w[a]ter|Plants need ___ to grow.
+w[a]s|It ___ sunny yesterday.
+w[ea]r|___ your boots in the rain.
+w[ea]ther|The ___ is warm today.
+w[e]nt|We ___ to the zoo.
+w[ere]|We ___ late for the bus.
+[w]hole|I ate the ___ pizza!
+w[h]y|___ is the sky blue?
+w[i]nter|Snow falls in ___.
+w[o]man|The ___ waved at us.
+w[o]men|The ___ walked together.
+w[o]n|Our team ___ the game.
+w[or]d|Spell this ___ for me.
+w[or]k|Mom goes to ___ at eight.
+w[or]ld|There are many countries in the ___.
+w[ou]ld|___ you like some tea?
+[w]rong|That answer is ___.
+y[ea]r|There are twelve months in a ___.
+ye[ll]ow|Bananas are ___.
+y[ou]ng|The ___ puppy was very playful.
+y[ou]r|Is this ___ backpack?
+z[e]ro|Ten minus ten is ___.
+an[i]mal|My favorite ___ is the elephant.
+a[pp]le|An ___ a day keeps the doctor away.
+a[u]nt|My ___ is my mom's sister.
+b[a]by|The ___ is sleeping.
+ba[ll][oo]n|The red ___ floated away.
+b[a]sket|Put the eggs in the ___.
+b[ir]d|A ___ built a nest in the tree.
+b[ir]thday|Happy ___ to you!
+bo[tt]le|Fill the water ___.
+b[ow]l|Pour the cereal into a ___.
+bri[d]ge|We drove across the ___.
+br[igh]t|The sun is ___.
+bu[tt]er|Spread ___ on your toast.
+bu[tt]on|Press the ___ to start.
+c[a]ndy|Too much ___ is bad for your teeth.
+ca[rr]ot|Rabbits love to eat a ___.
+ca[s]tle|The king lived in a stone ___.
+ca[ugh]t|I ___ a fish!
+ch[ee]se|Mice love ___.
+chi[ck]en|The ___ laid an egg.
+cl[ou]d|A big gray ___ covered the sun.
+c[oa]t|Zip up your ___.
+c[ou]sin|My ___ is coming to visit.
+cr[ay]on|Color the picture with a blue ___.
+d[a]nce|Let's ___ to the music.
+d[a]rk|It gets ___ early in winter.
+di[nn]er|We eat ___ at six.
+d[oc]tor|The ___ checked my ears.
+do[ll]ar|A ___ is worth one hundred cents.
+d[ow]n|Sit ___, please.
+dr[a]gon|The ___ breathed fire.
+dre[ss]|She wore a red ___.
+e[gg]|The hen laid an ___.
+el[e]phant|An ___ has a long trunk.
+[e]nd|The movie had a happy ___.
+en[ou]gh|Do we have ___ chairs?
+f[ar]m|Cows and pigs live on the ___.
+f[a]st|The cheetah runs very ___.
+f[ea]ther|The bird dropped a ___.
+fl[oo]r|Don't drop food on the ___.
+f[oo]d|We need ___ to live.
+f[oo]t|I stepped on a rock with my bare ___.
+f[o]rest|Many animals live in the ___.
+fr[o]g|The ___ jumped into the pond.
+fu[ll]|My plate is ___.
+g[a]me|Let's play a board ___.
+g[ar]den|We grow tomatoes in the ___.
+g[ir]l|The ___ rode her bike.
+gla[ss]|Pour some milk in a ___.
+gra[ss]|The ___ needs cutting.
+gr[ou]nd|The leaves fell to the ___.
+ha[pp]en|What will ___ next?
+h[ea]vy|This box is too ___ to lift.
+ho[l]iday|Thanksgiving is my favorite ___.
+h[o]me|Let's go ___.
+h[or]se|She rides a brown ___.
+in[s]ide|Come ___, it's raining.
+j[u]mp|Can you ___ over the puddle?
+ki[t]chen|Dad is cooking in the ___.
+ki[tt]en|The ___ chased a ball of yarn.
+la[dd]er|Climb the ___ carefully.
+le[tt]er|I wrote a ___ to my grandma.
+l[i]on|The ___ roared loudly.
+lun[ch]|We eat ___ at noon.
+ma[g]ic|The wizard did a ___ trick.
+m[a]p|Use the ___ to find the treasure.
+mi[l]k|Cows give us ___.
+min[u]te|Wait just a ___.
+monk[e]y|The ___ swung from tree to tree.
+m[oo]n|The ___ was full and bright.
+m[or]ning|I eat breakfast in the ___.
+m[ou]ntain|We hiked up the ___.
+mu[s]ic|I listen to ___ in the car.
+ne[ck]|A giraffe has a long ___.
+n[o]se|Smell the flowers with your ___.
+n[u]mber|Pick a ___ from one to ten.
+o[c]ean|Whales live in the ___.
+[o]pen|___ the window, please.
+[o]range|An ___ is a juicy fruit.
+[ou]tside|Let's play ___.
+[ow]l|The ___ hooted at night.
+p[ai]nt|We used blue ___ on the fence.
+p[a]nts|He wore green ___.
+p[ar]k|We played at the ___.
+p[ar]ty|We had a pizza ___.
+pen[c]il|Sharpen your ___.
+pic[n]ic|We ate a ___ lunch on a blanket.
+pict[u]re|Take a ___ of the sunset.
+pi[ll]ow|I sleep on a soft ___.
+pi[zz]a|We ordered a cheese ___.
+pl[a]ne|The ___ landed safely.
+pl[a]net|Mars is a red ___.
+po[ck]et|I keep my keys in my ___.
+p[o]nd|Ducks swim in the ___.
+pu[pp]y|The ___ chewed my sock.
+p[ur]ple|Grapes can be ___.
+ra[bb]it|The ___ hopped across the yard.
+r[ai]n|Dark clouds mean ___ is coming.
+r[ai]nbow|A ___ appeared after the storm.
+rea[ll]y|I ___ like your drawing.
+riv[e]r|The ___ flows to the sea.
+r[oa]d|Look both ways before crossing the ___.
+r[oo]m|Clean your ___.
+s[a]fe|Wear a helmet to stay ___.
+sa[n]d|We dug in the ___.
+sh[a]dow|My ___ follows me everywhere.
+sh[ee]p|The ___ said baa.
+sh[ir]t|He wore a blue ___.
+sh[or]t|The ___ boy stood on a chair.
+sh[ow]er|I take a ___ every morning.
+si[ll]y|The clown made a ___ face.
+si[ng]|Let's ___ a song.
+sl[ow]|The turtle is very ___.
+sma[ll]|A mouse is ___.
+sn[a]ke|The ___ slithered through the grass.
+so[ck]|I lost a ___ in the wash.
+s[o]mething|I heard ___ in the attic.
+so[rr]y|I'm ___ I was late.
+sp[i]der|The ___ spun a web.
+sp[oo]n|Eat your soup with a ___.
+spr[i]ng|Flowers bloom in the ___.
+st[ar]|Make a wish on a ___.
+st[o]ne|He threw a ___ in the lake.
+st[o]p|___ at the red light.
+st[or]m|The ___ knocked out the power.
+su[mm]er|We go swimming in the ___.
+sw[ea]ter|Put on a warm ___.
+sw[ee]t|Candy is ___.
+th[a]nk|___ you for the gift!
+th[ir]sty|I'm ___, may I have water?
+ti[g]er|The ___ has orange and black stripes.
+t[i]me|What ___ is it?
+t[oa]st|I had ___ with jam.
+t[oe]|I stubbed my ___ on the table.
+tom[a]to|A ___ is red and juicy.
+t[oy]|My favorite ___ is a robot.
+tru[ck]|The big ___ carried logs.
+t[ur]tle|The ___ hid in its shell.
+umbre[ll]a|Open your ___ when it rains.
+un[d]er|The cat is ___ the bed.
+veg[e]table|A carrot is a ___.
+wa[g]on|Pull the ___ up the hill.
+wa[ll]|Hang the picture on the ___.
+w[ar]m|The soup is nice and ___.
+wa[sh]|___ your hands with soap.
+wa[tch]|Let's ___ a movie.
+w[a]ve|___ goodbye to grandma.
+w[ee]k|There are seven days in a ___.
+w[h]ale|A ___ is the biggest animal in the sea.
+w[h]eel|A unicycle has just one ___.
+w[h]ite|Snow is ___.
+w[i]nd|The ___ blew my hat off.
+wind[ow]|Look out the ___.
+w[o]lf|The ___ howled at the moon.
+w[oo]d|The table is made of ___.
+y[ar]d|We play catch in the ___.
+z[e]bra|A ___ has black and white stripes.
+z[oo]|We saw lions at the ___.`,
 medium:`nec[e]s[s]ary|Bring only what is ___ for the trip.
 sep[a]rate|Keep the eggs ___ from the flour.
 defin[i]tely|I will ___ be there on time.
@@ -179,7 +516,324 @@ ex[c]ited|I'm so ___ for my birthday.
 d[i]sa[pp]ear|Watch the magician make the coin ___.
 rest[au]rant|We ate dinner at a new ___.
 qu[ie]t|Please be ___ in the library.
-wh[e]ther|I can't decide ___ to go or stay.`,
+wh[e]ther|I can't decide ___ to go or stay.
+a[cc]ept|I ___ your apology.
+ach[ie]ve|Work hard to ___ your goals.
+a[c]ross|We swam ___ the river.
+a[dd]ress|Write your ___ on the envelope.
+a[ff]ord|We can't ___ a new car right now.
+a[gr]ee|I ___ with you.
+a[l]ready|I ___ finished my homework.
+alth[ou]gh|___ it was raining, we played outside.
+anc[ie]nt|The ___ ruins were thousands of years old.
+ang[e]l|She dressed as an ___ for the play.
+an[n]u[a]l|The ___ fair comes every summer.
+an[xi]ous|He felt ___ before the test.
+a[pp]ar[e]nt|It was ___ that she was tired.
+a[pp]ear|The stars ___ after sunset.
+a[pp]re[c]iate|I ___ your help.
+a[pp]roach|The cat began to ___ the bird.
+Ar[c]tic|Polar bears live in the ___.
+a[ss]ist|Can you ___ me with this box?
+a[tt]ach|___ the photo to the email.
+a[tt]en[ti]on|Pay ___ in class.
+a[tt]itude|She has a positive ___.
+au[d]i[e]nce|The ___ clapped loudly.
+autum[n]|Leaves fall in ___.
+avail[a]ble|The book is ___ at the library.
+aw[f]ul|The milk smelled ___.
+aw[k]w[a]rd|There was an ___ silence.
+bal[a]nce|Try to ___ on one foot.
+ban[a]n[a]|Monkeys love to eat a ___.
+ben[e]fit|One ___ of reading is learning new words.
+bic[y]cle|I ride my ___ to school.
+bisc[ui]t|He dipped a ___ in his tea.
+bound[a]ry|The fence marks the ___ of our yard.
+br[ea]th|Take a deep ___.
+br[ea]th[e]|Fish ___ through gills.
+bri[ll]iant|What a ___ idea!
+bu[d]get|We set a ___ for the trip.
+b[ui]lding|The ___ had fifty floors.
+cand[le]|Light the ___ on the cake.
+capt[ai]n|The ___ steered the ship.
+categ[o]ry|Pick a ___ for the quiz.
+c[ei]ling|A spider hung from the ___.
+c[e]l[e]brate|We ___ birthdays with cake.
+cem[e]t[e]ry|Old graves fill the ___.
+cent[u]ry|A ___ is one hundred years.
+cert[ai]n|Are you ___ about that?
+cha[ll]enge|I accept your ___.
+[ch]aracter|Who is your favorite ___ in the book?
+chimn[e]y|Smoke rose from the ___.
+choc[o]late|I love ___ ice cream.
+ch[oo]se|___ a card, any card.
+ch[o]se|Yesterday I ___ the red one.
+clim[a]te|The desert has a dry ___.
+coll[a]r|The dog's ___ has a name tag.
+co[ll]ect|I ___ stamps.
+colum[n]|Write the numbers in a ___.
+comf[or]table|This chair is very ___.
+co[mm]on|Colds are ___ in winter.
+co[mm]unity|Our ___ planted a garden.
+comp[a]ny|She works for a big ___.
+compl[e]te|___ the worksheet.
+consid[e]r|Please ___ my idea.
+contin[ue]|___ reading until the bell rings.
+co[rr]ect|Your answer is ___.
+c[ou]gh|Cover your mouth when you ___.
+c[ou]ple|A ___ of birds sat on the fence.
+cour[a]ge|The knight showed great ___.
+c[ou]rse|Of ___ you can come!
+cur[i]ous|The ___ cat sniffed the box.
+cust[o]mer|The ___ paid for the shoes.
+danger[ou]s|Playing near the cliff is ___.
+d[e]cide|___ which game to play.
+deci[s]ion|It was a hard ___.
+deli[c]ious|The pie was ___.
+d[e]scribe|___ your best friend.
+des[e]rt|Camels cross the hot ___.
+de[ss]ert|We had ice cream for ___.
+dev[e]lop|Babies ___ quickly.
+di[a]ry|She writes in her ___ every night.
+dicti[o]n[a]ry|Look the word up in the ___.
+di[ff]er[e]nt|Twins can look ___.
+di[ff]icult|The test was ___.
+di[s]a[pp]oint|Don't ___ your fans.
+dis[c]u[ss]|Let's ___ the plan.
+dis[ea]se|The ___ spread quickly through the crops.
+d[ou]ble|___ the recipe for more cookies.
+dou[b]t|I ___ it will snow in July.
+d[u]ring|Don't talk ___ the movie.
+emerg[e]ncy|Call for help in an ___.
+en[e]my|The hero faced his ___.
+en[e]rgy|Food gives you ___.
+env[e]lope|Seal the ___ and mail it.
+enviro[n]ment|We must protect the ___.
+equi[p]ment|Bring your soccer ___.
+espe[c]ia[ll]y|I love fruit, ___ grapes.
+ex[a]mple|Give me an ___.
+e[x]ce[ll]ent|You did an ___ job.
+e[x]c[e]pt|Everyone came ___ Sam.
+ex[e]r[c]ise|Daily ___ keeps you fit.
+experi[e]nce|Camping was a fun ___.
+expl[ai]n|Can you ___ the rules?
+extr[e]me|The ___ heat made us sweat.
+fam[ou]s|She is a ___ singer.
+fa[sc]inate|Stars ___ me.
+f[ie]rce|The ___ storm blew down trees.
+fina[ll]y|We ___ reached the top.
+fli[gh]t|Our ___ leaves at noon.
+fo[ll]ow|___ the leader.
+f[o]rty|Four times ten is ___.
+forw[a]rd|Take one step ___.
+fo[u]rth|She was ___ in line.
+fri[gh]ten|Loud noises ___ the dog.
+furn[i]ture|We bought new ___ for the living room.
+gar[a]ge|Park the car in the ___.
+gen[e]rous|It was ___ of you to share.
+ge[o]graphy|We studied maps in ___ class.
+g[h]ost|The ___ floated through the wall.
+gi[a]nt|The ___ was taller than a house.
+gl[o]ve|I lost my left ___.
+gramm[a]r|Check your ___ and spelling.
+gr[a]teful|I'm ___ for your help.
+g[u]ard|A ___ stood by the gate.
+g[ui]tar|He plays the ___.
+g[ui]lty|The jury found him ___.
+ha[mm]er|Hit the nail with a ___.
+happ[i]ness|Her ___ was easy to see.
+h[ea]lth|Sleep is good for your ___.
+h[ei]ght|What is your ___ in inches?
+hist[o]ry|We learned about kings in ___ class.
+[h]onest|Always be ___.
+[h]onor|It's an ___ to meet you.
+ho[rr]ible|The food tasted ___.
+hund[re]d|One ___ pennies make a dollar.
+ic[i]cle|An ___ hung from the roof.
+imag[i]ne|___ you could fly.
+i[mm]ediately|Come here ___.
+imp[o]rtant|This is ___.
+informa[ti]on|The sign has useful ___.
+inst[ea]d|Have water ___ of soda.
+int[e]rest|I have an ___ in space.
+inte[rr]upt|Please don't ___ me.
+inv[i]te|Let's ___ them to dinner.
+jeal[ou]s|He was ___ of his brother's new bike.
+jew[e]l|The crown had a red ___.
+j[ou]rney|The ___ took three days.
+ju[d]ge|The ___ banged the gavel.
+know[l]e[d]ge|Books give us ___.
+lang[ua]ge|French is a beautiful ___.
+l[ea]ther|The jacket is made of ___.
+len[g]th|Measure the ___ of the table.
+le[ss]on|Today's ___ is about fractions.
+light[n]ing|___ flashed across the sky.
+li[q]uid|Water is a ___.
+l[oo]se|My tooth is ___.
+l[o]se|Don't ___ your keys.
+lov[e]ly|What a ___ day.
+ma[ch]ine|The ___ makes ice.
+mag[a]zine|I read a ___ in the waiting room.
+marr[ia]ge|Their ___ lasted fifty years.
+mat[e]rial|Cotton is a soft ___.
+m[ea]sure|___ the flour carefully.
+me[ch]anic|The ___ fixed our car.
+me[ss]age|Leave a ___ after the beep.
+mi[rr]or|She looked in the ___.
+mi[ss]ion|The astronauts' ___ was a success.
+moist[u]re|The plants need ___.
+mus[c]le|Lifting weights builds ___.
+mus[eu]m|We saw dinosaur bones at the ___.
+myst[e]ry|The detective solved the ___.
+nat[u]ral|The park has ___ beauty.
+n[au]ghty|The ___ puppy chewed the shoe.
+ne[ph]ew|My sister's son is my ___.
+nerv[ou]s|I feel ___ before tests.
+nick[e]l|A ___ is worth five cents.
+n[ie]ce|My brother's daughter is my ___.
+nin[e]ty|Ten less than one hundred is ___.
+ni[n]th|He finished ___ in the race.
+notic[e]able|The stain was barely ___.
+ob[ey]|Dogs learn to ___ commands.
+o[ff]er|Can I ___ you some tea?
+o[ff]ice|Dad works in an ___.
+op[e]rate|The crane driver will ___ the machine.
+opi[n]ion|What's your ___?
+o[pp]ortunity|Don't miss this ___.
+o[pp]os[i]te|Hot is the ___ of cold.
+ordin[a]ry|It was an ___ day.
+org[a]nize|___ your desk.
+orig[i]nal|Is this the ___ painting?
+ox[y]gen|We breathe ___.
+para[gr]aph|Read the first ___.
+para[ll]el|The two lines are ___.
+partic[u]lar|Is there a ___ book you want?
+pa[ss]enger|The ___ fastened her seatbelt.
+pat[ie]nce|Fishing takes ___.
+p[ea]ceful|The lake was ___.
+per[h]aps|___ we can go tomorrow.
+perm[a]nent|The marker is ___.
+person[a]l|That's a ___ question.
+[ph]otogra[ph]|She took a ___ of the bird.
+ph[y]sical|___ exercise is good for you.
+pig[eo]n|A ___ landed on the statue.
+pl[ea]sant|We had a ___ walk.
+pl[e]nty|There's ___ of food.
+p[oi]son|Some mushrooms contain ___.
+pol[i]ce|The ___ directed the traffic.
+popul[a]r|She is ___ at school.
+pos[i]tion|Get into ___.
+po[ss]ible|Anything is ___.
+pot[a]to|Mash the ___.
+pract[i]ce|___ makes perfect.
+pref[e]r|I ___ tea to coffee.
+prep[a]re|___ for the test.
+pre[ss]ure|Check the tire ___.
+pret[e]nd|Let's ___ we're pirates.
+princip[le]|Honesty is an important ___.
+pri[s]on|The thief went to ___.
+prob[a]bly|It will ___ rain.
+pro[f]e[ss]or|The ___ taught chemistry.
+prom[i]se|I ___ to be careful.
+pron[ou]nce|How do you ___ this word?
+prot[ei]n|Eggs have lots of ___.
+pum[p]kin|We carved a ___ for Halloween.
+purp[o]se|What is the ___ of this button?
+pu[zz]le|I finished the ___.
+q[u]arter|A ___ is worth twenty-five cents.
+q[ue]stion|Raise your hand if you have a ___.
+qu[i]te|It's ___ cold today.
+rat[h]er|I'd ___ stay home.
+real[i]ze|Did you ___ it was late?
+r[ea]son|Give me a ___.
+rec[i]pe|Follow the ___ for cookies.
+reco[g]nize|I didn't ___ you.
+rem[e]mber|___ to bring your lunch.
+rep[ea]t|Please ___ the question.
+repl[y]|Please ___ to my message.
+re[q]uire|Plants ___ sunlight.
+res[c]ue|The firefighter will ___ the cat.
+res[ea]rch|Do some ___ before writing your report.
+re[s]pect|Show ___ to your elders.
+r[h]yme|"Cat" and "hat" ___.
+rid[i]culous|That hat looks ___.
+r[ough]|Sandpaper is ___.
+rout[i]ne|Brushing teeth is part of my ___.
+saf[e]ty|Wear goggles for ___.
+san[d]wich|I packed a ___ for lunch.
+s[au]sage|We grilled ___ for breakfast.
+s[c]ene|The movie's last ___ was sad.
+s[ch]edule|Check the bus ___.
+s[c]ience|We did an experiment in ___ class.
+s[c]i[ss]ors|Cut the paper with ___.
+secr[e]t|Can you keep a ___?
+secret[a]ry|The ___ answered the phone.
+sent[e]nce|Write a complete ___.
+ser[i]ous|This is a ___ matter.
+sev[e]ral|I've read it ___ times.
+sh[ou]lder|He carried the bag on his ___.
+sig[n]ature|Put your ___ at the bottom.
+simil[a]r|Our shirts are ___.
+sincer[e]ly|Yours ___, Sam.
+skel[e]ton|The ___ had 206 bones.
+sol[di]er|The ___ saluted the flag.
+sol[u]tion|We found a ___ to the problem.
+spe[c]ial|Today is a ___ day.
+sp[ee]ch|She gave a ___ to the class.
+squi[rr]el|The ___ buried an acorn.
+sta[ti]on|The train left the ___.
+sto[m]a[ch]|My ___ is growling.
+str[aigh]t|Draw a ___ line.
+stren[g]th|Lifting weights builds ___.
+str[a]nge|A ___ noise came from the attic.
+stud[e]nt|Each ___ got a book.
+su[cc]e[ss]|The party was a big ___.
+su[dd]en|A ___ noise scared me.
+su[gg]est|I ___ we leave now.
+su[mm]ary|Write a ___ of the story.
+su[pp]ort|Thank you for your ___.
+su[pp]ose|I ___ you're right.
+surf[a]ce|The ___ of the lake was calm.
+sur[p]rise|The party was a big ___ for her.
+su[rr]ound|Trees ___ the house.
+s[w]ord|The knight raised his ___.
+s[y]mbol|A heart is a ___ of love.
+temp[e]rature|The ___ dropped below zero.
+te[rr]ible|The storm was ___.
+thous[a]nd|A ___ people came.
+tic[k]le|Don't ___ me!
+ton[gue]|The dog licked me with its ___.
+tow[a]rd|Walk ___ the light.
+trag[e]dy|Losing the game felt like a ___.
+trav[e]l|We ___ by train.
+tr[ea]sure|The pirates buried their ___.
+tr[ou]ble|The puppy got into ___.
+tr[u]ly|Yours ___.
+Tu[e]sday|The day after Monday is ___.
+twel[v]e|A dozen means ___.
+t[y]pical|It was a ___ Monday.
+unt[i]l|Wait ___ the light turns green.
+us[u]a[ll]y|I ___ walk to school.
+vac[a]tion|We went to the beach on ___.
+va[ll]ey|The river runs through the ___.
+valu[a]ble|The ring is very ___.
+ve[h]icle|A bus is a large ___.
+vi[ll]age|The ___ had one store.
+vill[ai]n|The ___ stole the treasure.
+vis[i]ble|The moon is ___ tonight.
+volc[a]no|The ___ erupted.
+volunt[ee]r|I ___ at the animal shelter.
+w[ai]st|The belt goes around your ___.
+wa[ll]et|I keep cash in my ___.
+whi[s]tle|The coach blew her ___.
+wond[e]rful|We had a ___ time.
+wo[rr]ied|She was ___ about the test.
+[w]rap|___ the present in paper.
+[w]reck|The old ship ___ sank to the bottom.
+[w]re[s]tle|The puppies like to ___.
+[w]rist|She wore a watch on her ___.
+wri[tt]en|The note was ___ in pencil.
+yo[l]k|The egg ___ is yellow.`,
 hard:`a[cc]o[mm]odate|The hotel can ___ forty guests.
 emba[rr]a[ss]|Please don't ___ me in front of my friends.
 o[cc]a[s]ion|A wedding is a special ___.
@@ -199,7 +853,291 @@ pron[u]nciation|Her French ___ is excellent.
 s[ie]ge|The castle held out during a long ___.
 ind[e]p[e]nd[e]nt|After moving out, she felt ___.
 th[o]rou[gh]|Give the floor a ___ cleaning.
-refe[rr]ed|She ___ me to a great mechanic.`,
+refe[rr]ed|She ___ me to a great mechanic.
+abs[e]nce|His ___ from school was noticed.
+abund[a]nce|The garden had an ___ of tomatoes.
+acad[e]my|She attends a dance ___.
+accept[a]ble|Your excuse is not ___.
+access[i]ble|The building is ___ by ramp.
+accident[a]lly|I ___ broke the vase.
+a[cc]ompany|I will ___ you to the door.
+a[cc]omplish|You can ___ anything you set your mind to.
+a[cc]ording|___ to the map, we're close.
+a[cc]urate|Make sure your measurements are ___.
+achi[e]vement|Graduating was a big ___.
+ac[k]nowle[d]ge|He refused to ___ his mistake.
+a[c]quaint[a]nce|She's an ___ from work.
+a[c]quire|The museum hopes to ___ the painting.
+advertis[e]ment|We saw an ___ for shoes.
+advi[c]e|Thanks for the good ___.
+advi[s]e|I ___ you to wait.
+a[ff]ect|Cold weather can ___ your mood.
+a[gg]re[ss]ive|The ___ goose chased us away.
+alleg[ia]nce|They pledged ___ to the flag.
+a[ll]ey|The cat ran down the ___.
+a[ll]owed|Pets are not ___ inside.
+amat[eu]r|He's an ___ photographer.
+anal[y]ze|Scientists ___ the data.
+a[nn]ouncement|The principal made an ___.
+anon[y]mous|The donor wished to remain ___.
+apolo[g]ize|You should ___ to her.
+a[pp]aratus|The lab ___ was expensive.
+appl[au]se|The ___ lasted five minutes.
+appli[a]nce|The fridge is a kitchen ___.
+a[pp]ropri[a]te|Wear ___ shoes for hiking.
+a[pp]ro[x]imately|The trip takes ___ two hours.
+ar[ch]itect|The ___ designed the bridge.
+arithm[e]tic|We practiced ___ in math.
+a[ss]o[c]iation|She joined the teachers' ___.
+ath[l]ete|The ___ trained every day.
+attend[a]nce|Take ___ at the start of class.
+aval[a]nche|The ___ buried the road.
+bach[e]lor|He's a ___ who lives alone.
+ba[ll]et|She dances ___.
+barb[e]cue|We had a ___ in the backyard.
+barg[ai]n|The shirt was a ___ at five dollars.
+bel[ie]f|It's my ___ that honesty matters.
+benefi[c]ial|Sleep is ___ to your health.
+bi[z]a[rr]e|What a ___ dream.
+b[ou]levard|We drove down the wide ___.
+bro[ch]ure|Grab a travel ___.
+bu[oy]ant|Cork is very ___.
+cafet[e]ria|We ate lunch in the ___.
+camoufl[a]ge|The lizard's ___ hid it on the branch.
+can[c]el|We had to ___ the trip.
+cand[i]date|She is a ___ for class president.
+catastroph[e]|The flood was a ___.
+ce[ll]ar|We store jars in the ___.
+change[a]ble|The weather is ___ in spring.
+[ch]aos|The classroom was in ___.
+[ch]emical|Wear gloves when using the ___.
+[ch]oir|The ___ sang at the concert.
+coll[ea]gue|My ___ helped with the project.
+collect[i]ble|The card is a rare ___.
+c[o]l[o]nel|The ___ led the regiment.
+co[mm]i[t]ment|Learning an instrument is a big ___.
+co[mm]i[tt]ee|The ___ voted on the plan.
+compet[e]nt|She's a ___ driver.
+compet[i]tion|He won the spelling ___.
+conc[e]de|The losing team had to ___.
+conde[m]n|Leaders ___ the attack.
+confid[e]nt|She felt ___ before the race.
+congrat[u]late|Let's ___ the winners.
+cons[c]ience|His ___ told him to apologize.
+conse[n]sus|The group reached a ___.
+conven[ie]nt|The store is in a ___ spot.
+co[rr]espond|Pen pals ___ by letter.
+counterf[ei]t|The bill was ___.
+court[eo]us|The waiter was very ___.
+criti[c]ism|She took the ___ well.
+criti[c]ize|Don't ___ others unfairly.
+curi[o]sity|___ killed the cat.
+cu[rr]iculum|The school updated its ___.
+dec[ei]ve|The magician tried to ___ the audience.
+defin[i]te|We need a ___ answer.
+depend[e]nt|Plants are ___ on sunlight.
+des[c]end|The plane began to ___.
+desir[a]ble|A quiet room is very ___.
+desp[e]rate|The ___ team tried one last play.
+deterr[e]nt|The fence is a ___ to deer.
+dile[mm]a|She faced a tough ___.
+disast[r]ous|The trip was ___ from start to finish.
+dis[c]ipline|Practice takes ___.
+di[ss]atisfied|The ___ customer asked for a refund.
+ecsta[s]y|The fans were in ___.
+e[ff]i[c]ient|The new heater is more ___.
+elig[i]ble|You are ___ to vote at eighteen.
+emba[rr]a[ss]ment|He blushed with ___.
+encourag[e]ment|Thanks for the ___.
+enth[u]siastic|She was ___ about the trip.
+entr[a]nce|Use the side ___.
+equi[pp]ed|The kitchen is well ___.
+equiv[a]lent|A dollar is ___ to four quarters.
+e[ss]ential|Water is ___ for life.
+exa[gg]erate|Don't ___ the story.
+exc[ee]d|Don't ___ the speed limit.
+excell[e]nce|The school rewards ___.
+ex[c]itement|The ___ grew as the game began.
+ex[h]austed|I was ___ after the hike.
+ex[h]ibit|The museum has a new ___.
+exist[e]nce|Do ghosts have any ___?
+expl[a]nation|Give a clear ___.
+extr[a]ordinary|She has an ___ voice.
+Fahr[e]nheit|Water boils at 212 degrees ___.
+famili[a]r|The song sounded ___.
+fa[sc]inating|The documentary was ___.
+feas[i]ble|Is the plan ___?
+fi[e]ry|The dragon had ___ breath.
+fl[uo]re[sc]ent|The office has ___ lights.
+fores[ee]able|In the ___ future, we'll stay here.
+forf[ei]t|Our team had to ___ the game.
+fr[ei]ght|The train carried ___.
+fu[l]fi[ll]|She worked hard to ___ her dream.
+g[au]ge|Check the gas ___.
+glam[o]rous|Movie stars live ___ lives.
+gorg[eo]us|What a ___ sunset!
+govern[o]r|The ___ signed the law.
+grat[i]tude|She expressed her ___.
+gri[e]vance|He filed a ___ with his boss.
+gri[e]v[ou]s|It was a ___ error.
+g[ua]rant[ee]|We ___ you'll love it.
+g[ui]dance|The coach offered ___.
+han[d]ker[ch]ief|He wiped his nose with a ___.
+hi[e]rarchy|The company has a strict ___.
+hil[a]rious|The comedian was ___.
+horiz[o]ntal|Draw a ___ line.
+hyg[ie]ne|Good ___ keeps germs away.
+hyp[o]crite|He's a ___ who says one thing and does another.
+ignor[a]nce|His ___ of the rules got him in trouble.
+i[ll]eg[i]ble|His handwriting is ___.
+imagin[a]ry|She has an ___ friend.
+im[i]tate|Parrots can ___ voices.
+i[mm]ense|The whale was ___.
+impre[ss]ion|She made a good first ___.
+incident[a]lly|___, I found your keys.
+incred[i]ble|The view was ___.
+inevit[a]ble|Change is ___.
+infl[ue]nce|Friends ___ each other.
+ingen[i]ous|What an ___ invention!
+i[nn]ocent|The jury found her ___.
+inte[ll]ig[e]nce|Dolphins show great ___.
+interf[e]re|Don't ___ with their game.
+i[rr]elev[a]nt|That detail is ___.
+i[rr]esist[i]ble|The cookies were ___.
+itin[e]rary|Check the trip ___.
+je[o]pardy|The storm put the crops in ___.
+jew[e]lry|She keeps her ___ in a box.
+jud[g]ment|Use good ___.
+knowledg[e]able|She is very ___ about birds.
+lab[o]ratory|The scientist worked in a ___.
+la[ugh]ter|___ filled the room.
+l[ei]sure|Reading is my favorite ___ activity.
+li[a]ble|You will be ___ for any damage.
+librar[i]an|The ___ helped me find a book.
+li[c]en[s]e|You need a ___ to drive.
+lonel[i]ness|He felt ___ after moving.
+lu[x]ury|The hotel was pure ___.
+maint[ai]n|Please ___ the garden.
+manag[e]able|The workload is ___.
+man[eu]ver|The pilot made a sharp ___.
+marshm[a]llow|We roasted a ___ over the fire.
+math[e]matics|___ is my favorite subject.
+medi[e]val|The ___ castle had a moat.
+m[e]mento|She kept the ticket as a ___.
+mil[e]stone|Walking is a big ___ for babies.
+mini[a]ture|He built a ___ train.
+mi[ss]pe[ll]|Try not to ___ any words.
+monot[o]nous|The lecture was ___.
+mort[g]age|They paid off their ___.
+munic[i]pal|The ___ pool opens in June.
+myst[e]rious|A ___ letter arrived.
+nego[ti]ate|They will ___ the price.
+n[eu]tral|Switzerland stayed ___.
+nu[i]sance|The mosquitoes are a ___.
+obed[ie]nt|The dog is very ___.
+obst[a]cle|We climbed over every ___.
+o[cc]a[s]ionally|I ___ eat dessert.
+o[ff]ensive|That joke was ___.
+o[m]i[ss]ion|The ___ of her name was a mistake.
+o[m]i[tt]ed|He ___ a step in the recipe.
+o[pp]onent|She shook hands with her ___.
+optim[i]stic|Stay ___ about the future.
+outrag[eo]us|The price was ___.
+pam[ph]let|Read the safety ___.
+parl[ia]ment|The ___ passed a new law.
+pas[t]ime|Fishing is his favorite ___.
+pavil[i]on|We had lunch under the ___.
+pecul[ia]r|There's a ___ smell in here.
+perc[ei]ve|How do you ___ the problem?
+perform[a]nce|The ___ got a standing ovation.
+permi[ss]ible|Is it ___ to bring snacks?
+persist[e]nt|The ___ rain lasted all week.
+perso[nn]el|All ___ must wear badges.
+pers[ua]de|Try to ___ her to come.
+[ph]ase|The moon is in its full ___.
+phen[o]menon|A rainbow is a natural ___.
+plagi[a]rism|Copying someone's essay is ___.
+plaus[i]ble|Her excuse sounded ___.
+portr[ai]t|An artist painted her ___.
+po[ss]e[ss]ion|The ring is her favorite ___.
+potato[e]s|We bought a bag of ___.
+practic[a]lly|The jar is ___ empty.
+prec[e]de|A drumroll will ___ the announcement.
+prefer[e]nce|Do you have a ___?
+prej[u]dice|We must fight ___.
+pres[e]nce|Your ___ is requested.
+preval[e]nt|Cell phones are ___ today.
+proc[ee]d|Please ___ to the exit.
+proc[e]dure|Follow the safety ___.
+pro[f]e[ss]ion|Teaching is a noble ___.
+promin[e]nt|A ___ scientist gave the talk.
+prope[ll]er|The plane's ___ spun fast.
+[p]sychology|She studies ___ in college.
+public[l]y|He ___ thanked his team.
+purs[ue]|She will ___ her dream.
+quant[i]ty|We need a large ___ of flour.
+questio[nn]aire|Fill out the ___.
+qu[eue]|We waited in the ___ for tickets.
+rece[i]p[t]|Keep the ___ in case you return it.
+refer[e]nce|Use the dictionary as a ___.
+reh[ear]se|We ___ the play every afternoon.
+relev[a]nt|Only include ___ facts.
+rel[ie]ve|Ice can ___ the swelling.
+remin[i]s[c]ent|The smell is ___ of grandma's kitchen.
+repet[i]tion|___ helps you learn.
+represent[a]tive|She is our class ___.
+resembl[a]nce|There's a strong family ___.
+reserv[oi]r|The town gets water from a ___.
+resist[a]nce|The army met little ___.
+respons[i]ble|Who is ___ for this mess?
+sacri[f]ice|Parents ___ a lot for their kids.
+sand[a]l|I lost one ___ at the beach.
+sate[ll]ite|The ___ orbits Earth.
+s[c]enery|The ___ in the mountains was stunning.
+s[ch]olar|She is a respected ___.
+s[ei]ze|Police ___ the stolen goods.
+sens[i]ble|Wear ___ shoes for the hike.
+s[e]rg[ea]nt|The ___ gave orders.
+s[h]e[ph]erd|The ___ watched over the sheep.
+sincer[i]ty|I doubt the ___ of his apology.
+ski[ll]ful|She is a ___ painter.
+soph[o]more|She is a ___ in high school.
+s[ou]venir|I bought a ___ at the gift shop.
+spons[o]r|A local bakery will ___ the team.
+station[a]ry|The car remained ___.
+station[e]ry|She wrote on fancy ___.
+stat[ue]|The ___ stood in the park.
+strat[e]gy|What's our ___?
+su[b]tle|There was a ___ difference.
+su[cc]e[ss]ful|The launch was ___.
+su[ff]i[c]ient|We have ___ food for the week.
+superint[e]nd[e]nt|The ___ visited our school.
+sy[ll]able|"Cat" has one ___.
+sy[mm]etrical|A butterfly's wings are ___.
+s[y]mpat[h]y|We felt ___ for the lost puppy.
+syn[o]nym|"Big" is a ___ for "large."
+te[ch]ni[que]|Practice your swimming ___.
+temp[e]rament|The horse has a gentle ___.
+tend[e]ncy|He has a ___ to be late.
+thor[ough]ly|Wash your hands ___.
+t[ou]rnament|Our team won the chess ___.
+tranq[u]il|The lake was ___ at dawn.
+transfe[rr]ed|She ___ to a new school.
+twel[f]th|December is the ___ month.
+tyra[nn]y|The people rebelled against ___.
+un[a]nimous|The vote was ___.
+undou[b]tedly|She is ___ the best player.
+u[nn]e[c]e[ss]ary|That extra step is ___.
+vac[uu]m|___ the carpet, please.
+veget[a]rian|She eats no meat; she's a ___.
+veng[ea]nce|The villain swore ___.
+vi[c]ious|The ___ rumor spread fast.
+vig[o]rous|Take a ___ walk each day.
+who[ll]y|I ___ agree with you.
+wit[hh]old|Don't ___ the truth.
+wo[o]len|She knitted a ___ scarf.
+ya[ch]t|They sailed a ___ across the bay.
+z[ea]lous|The ___ fan cheered all game.`,
 expert:`conn[o]i[ss]eur|A coffee ___ can taste the difference.
 entr[e]pr[e]n[eu]r|The ___ started her company in a garage.
 sacr[i]l[e]gious|Putting pineapple on that pizza felt ___ to him.
@@ -216,7 +1154,218 @@ min[u]scule|There was a ___ crumb on the plate.
 play[wr]ight|Shakespeare was a famous ___.
 li[q]u[e]fy|Heat will ___ the butter.
 indisp[e]ns[a]ble|A good map is ___ on a hike.
-Ren[ai]ss[a]nce|The ___ was a time of great art in Europe.`};
+Ren[ai]ss[a]nce|The ___ was a time of great art in Europe.
+a[b]e[rr]ant|The ___ result surprised the scientists.
+a[e]sthetic|She loved the room's simple ___.
+af[i]cionado|He is a jazz ___.
+alb[a]tross|The ___ glided over the ocean.
+ambig[uou]s|His answer was ___.
+ana[ch]ronism|A wristwatch in a medieval movie is an ___.
+antedil[u]vian|His ___ computer still runs.
+apoc[a]lypse|The movie showed a zombie ___.
+apostro[ph]e|Add an ___ to show possession.
+ar[ch]ipelago|The ___ has over fifty islands.
+art[i]san|The ___ carved wooden bowls.
+aster[i]sk|Mark the footnote with an ___.
+atroc[i]ous|His handwriting is ___.
+au[x]il[ia]ry|The ___ generator kicked on.
+bal[u]strade|She leaned on the marble ___.
+ba[ll]erina|The ___ spun on her toes.
+ba[rr]acuda|A ___ swam past the reef.
+bar[oque]|The palace had ___ decorations.
+be[ll]iger[e]nt|The ___ customer shouted at the clerk.
+biv[ou]ac|The climbers set up a ___ on the ridge.
+bout[o]nn[ie]re|He pinned a ___ to his jacket.
+b[oy]senberry|We made ___ jam.
+brou[h]aha|The ___ over the referee's call lasted for days.
+bu[cc]an[ee]r|The ___ raided the merchant ship.
+b[uoy]|The boat was tied to a ___.
+caff[ei]ne|Coffee contains ___.
+camar[a]derie|The team shared a warm ___.
+cantal[ou]pe|She sliced a ripe ___.
+ca[pp]u[cc]ino|She ordered a ___ with extra foam.
+carbur[e]tor|The mechanic cleaned the ___.
+carica[t]ure|The artist drew a funny ___.
+car[ou]sel|The kids rode the ___.
+[ch]am[e]leon|A ___ can change color.
+[ch]arlatan|The ___ sold fake potions.
+chau[ff]eur|The ___ opened the car door.
+[ch]ivalry|Knights were known for ___.
+[ch]oreography|The dance ___ was stunning.
+chr[y]santhemum|She planted a yellow ___.
+ci[nn]amon|Sprinkle ___ on the toast.
+circ[ui]tous|We took a ___ route home.
+co[g]nizant|Be ___ of the risks.
+co[ll]oquial|"Gonna" is a ___ word.
+co[l]o[ss]al|The statue was ___.
+co[mm]e[m]orate|The statue will ___ the heroes.
+cord[u]roy|He wore ___ pants.
+co[rr]ugated|The shed has a ___ metal roof.
+creva[ss]e|The climber jumped over the ___.
+cr[oi]ssant|She had a ___ with jam.
+crust[a]c[ea]n|A crab is a ___.
+c[ui]sine|Italian ___ is my favorite.
+cum[u]lative|The ___ score decides the winner.
+da[ch]s[h]und|The ___ has short legs and a long body.
+dagu[e]rr[e]otype|The old ___ showed her great-grandparents.
+debri[s]|The storm left ___ everywhere.
+descend[a]nt|She is a ___ of a famous painter.
+diaphra[g]m|Singers breathe from the ___.
+di[l]e[tt]ante|He's a ___ who dabbles in painting.
+di[ph]thong|The "oi" in "coin" is a ___.
+do[pp]elganger|She met her ___ on vacation.
+e[cc]entric|The ___ inventor wore two hats.
+embe[zz]le|The clerk tried to ___ funds.
+en[c]y[c]lopedia|Look it up in the ___.
+e[ph]em[e]ral|Fame can be ___.
+epit[o]me|She is the ___ of kindness.
+equ[e]strian|The ___ team rode in the parade.
+espl[a]nade|We strolled along the ___.
+eti[qu]e[tt]e|Good table ___ matters.
+[eu]phemism|"Passed away" is a ___.
+fac[e]tious|He was being ___, not serious.
+flamb[oy]ant|The ___ costume sparkled.
+fol[ia]ge|The autumn ___ was bright red.
+fort[ui]tous|Their meeting was ___.
+fu[chs]ia|She painted the room ___.
+ga[rr]ulous|The ___ man talked for hours.
+gaz[e]bo|We had tea in the ___.
+geneal[o]gy|She traced her family ___.
+g[h]erkin|A ___ is a small pickle.
+gi[r]a[ff]e|A ___ eats leaves from tall trees.
+glock[e]nsp[ie]l|He played the ___ in the band.
+[g]nome|A garden ___ stood by the flowers.
+gra[ff]i[t]i|The wall was covered in ___.
+gu[a]c[a]mole|We dipped chips in the ___.
+gu[tt]ural|He made a ___ growl.
+harang[ue]|The coach gave a long ___.
+heterog[e]n[eou]s|The class is a ___ mix of ages.
+hib[i]scus|A red ___ bloomed by the porch.
+hi[pp]opota[m]us|The ___ wallowed in the mud.
+hydrang[e]a|The ___ bloomed blue.
+iconocl[a]st|The ___ challenged every tradition.
+i[d]y[ll]ic|The village was ___.
+ig[ua]na|The ___ basked on a rock.
+i[mm]a[c]ulate|Her room was ___.
+impr[o]mptu|She gave an ___ speech.
+incand[e]s[c]ent|The ___ bulb glowed warmly.
+indi[c]t|The grand jury may ___ him.
+i[nn]uendo|Her comment was full of ___.
+i[r]ide[sc]ent|The bubble had an ___ shine.
+jalap[e]no|He added a ___ to the salsa.
+jo[dh]purs|She wore ___ for riding.
+jub[i]lant|The ___ fans cheered.
+ju[gg]ernaut|The team was an unstoppable ___.
+kal[ei]doscope|The ___ made colorful patterns.
+ka[y]ak|We paddled a ___ down the river.
+ker[o]sene|The lamp burns ___.
+kinderg[a]rten|My brother started ___.
+[k]napsack|He packed snacks in his ___.
+lab[y]rinth|The castle had a ___ of tunnels.
+la[cqu]er|The table had a shiny ___.
+li[ai]son|She acts as a ___ between teams.
+lic[o]rice|Black ___ is chewy.
+lo[qu]acious|The ___ parrot never stopped talking.
+mac[a]bre|The story had a ___ ending.
+ma[nn]equ[i]n|The ___ wore a new dress in the window.
+mari[o]ne[tt]e|The ___ danced on its strings.
+marm[a]lade|She spread ___ on her toast.
+mas[qu]erade|We wore masks to the ___.
+ma[tt]re[ss]|We bought a new ___.
+mayo[nn]aise|Add ___ to the sandwich.
+mel[a]n[ch]oly|A ___ song played on the radio.
+me[r]in[gue]|The pie had a fluffy ___ topping.
+metamorp[h]osis|A caterpillar goes through ___.
+min[e]strone|We had ___ soup for lunch.
+mo[cc]a[s]in|He wore a leather ___.
+mosq[ui]to|A ___ bit my arm.
+neb[u]lous|His plans were ___.
+nonch[a]lant|She acted ___ about winning.
+nostal[g]ia|The old song filled her with ___.
+obse[qu]ious|The ___ waiter bowed again and again.
+oc[e]lot|The ___ is a small wild cat.
+od[y]ss[e]y|The trip became an ___.
+op[u]lent|The palace was ___.
+orig[a]mi|She folded a crane using ___.
+ostra[c]ize|They chose to ___ the bully.
+pan[a]c[e]a|There's no ___ for every problem.
+pap[a]ra[zz]i|The ___ chased the movie star.
+para[ll]e[l]ogram|A rectangle is a kind of ___.
+pap[y]rus|The ancient Egyptians wrote on ___.
+ped[e]strian|The ___ waited at the crosswalk.
+pen[ch]ant|He has a ___ for spicy food.
+pen[i]nsula|Florida is a ___.
+pere[nn]ial|Tulips are ___ flowers.
+perspi[c]acious|The ___ detective spotted the clue.
+pictur[e]s[que]|The village was ___.
+pir[ou]e[tt]e|The dancer did a perfect ___.
+plat[eau]|The hikers rested on a ___.
+plat[y]pus|The ___ has a bill like a duck.
+poinse[tt]ia|A red ___ sat on the table.
+pom[e]gr[a]nate|She split open a ___.
+porc[u]pine|The ___ raised its quills.
+potp[ou]rri|The bowl of ___ smelled like roses.
+prer[o]gative|It's your ___ to decide.
+pret[z]el|He ate a salty ___.
+[p]seud[o]nym|The author wrote under a ___.
+[p]terodactyl|The ___ soared over the dinosaurs.
+quesadi[ll]a|She ordered a cheese ___.
+quint[e]ssential|Pumpkin pie is the ___ fall dessert.
+qui[x]otic|His ___ plan was charming but impossible.
+racont[eu]r|Grandpa is a great ___.
+ra[cc]oon|A ___ raided the trash cans.
+ras[p]berry|She picked a ripe ___.
+reco[nn]ai[ss]ance|The scouts went on ___.
+restaurat[eu]r|The ___ opened a new bistro.
+rhino[c]eros|The ___ has a horn on its nose.
+rho[d]odendron|A purple ___ bloomed in the garden.
+sa[ff]ron|___ gives the rice a yellow color.
+sa[l]mon|We grilled ___ for dinner.
+sarcop[h]agus|The mummy lay in a ___.
+sa[x]o[ph]one|He played jazz on the ___.
+scav[e]nger|A vulture is a ___.
+s[c]inti[ll]ating|The conversation was ___.
+scrup[u]lous|She is ___ about details.
+seq[uoi]a|The giant ___ is very tall.
+sil[h]ou[e]tte|We saw the ___ of a cat in the window.
+solilo[qu]y|The actor delivered a moving ___.
+somb[r]ero|He wore a wide ___.
+spa[gh]e[tt]i|We had ___ with meatballs.
+stu[cc]o|The house had white ___ walls.
+su[cc]inct|Keep your answer ___.
+supercil[i]ous|The ___ critic sniffed at the food.
+su[rr]ept[i]tious|She took a ___ glance at her phone.
+syco[ph]ant|The king's ___ agreed with everything.
+syn[ch]ronize|Let's ___ our watches.
+tac[i]turn|The ___ farmer rarely spoke.
+tamb[ou]rine|She shook the ___.
+tarant[u]la|The hairy ___ crawled across the glass.
+te[rr]estrial|Humans are ___ creatures.
+thes[au]rus|Use a ___ to find synonyms.
+tob[o]ggan|We raced down the hill on a ___.
+tort[i]lla|Wrap the beans in a ___.
+tort[oi]se|The ___ beat the hare.
+touc[a]n|The ___ has a huge colorful beak.
+trap[e]ze|The acrobat swung on the ___.
+tre[ll]is|Roses climbed the ___.
+tur[quoi]se|She wore a ___ necklace.
+tu[x]edo|He wore a black ___ to the wedding.
+ubi[qu]itous|Smartphones are ___ these days.
+uk[u]lele|He strummed a ___.
+unw[ie]ldy|The huge box was ___.
+va[c]i[ll]ate|She tends to ___ between choices.
+va[n]i[ll]a|She chose ___ ice cream.
+ventril[o]quist|The ___ made the puppet talk.
+verm[i]lion|The sunset was a deep ___.
+vest[i]bule|Wipe your feet in the ___.
+vin[ai]grette|Toss the salad with ___.
+wal[r]us|The ___ has long tusks.
+wheelba[rr]ow|He pushed the ___ full of dirt.
+w[h]imsical|The ___ painting made us smile.
+[x]ylophone|She played a tune on the ___.
+yod[e]l|He tried to ___ in the mountains.
+z[ei]tg[ei]st|The song captured the ___ of the decade.
+zu[cc]hini|We grilled ___ for dinner.`};
 const parse=l=>{const[w,s]=l.split('|');let word='',bl=[],on=false;for(const c of w){if(c==='[')on=true;else if(c===']')on=false;else{if(on)bl.push(word.length);word+=c}}return{word,bl,s}};
 const WORDS={};for(const k in RAW)WORDS[k]=RAW[k].split('\n').map(parse);
 
@@ -271,7 +1420,9 @@ function draw(state){const typed=$('ans').value.toLowerCase().replace(/[^a-z]/g,
  $('word').innerHTML=[...w].map((c,i)=>{const isB=G.b.includes(i);if(!isB)return`<span class="t">${c}</span>`;
   const idx=G.b.indexOf(i);let ch=G.shown.has(i)?c:(typed[idx]||'');
   let cls='t b';if(state){cls='t '+(state==='ok'||((typed[idx]||'')===c.toLowerCase())?'g':'x');ch=c}else if(idx===typed.length)cls+=' cur';
-  return`<span class="${cls}">${ch}</span>`}).join('')}
+  return`<span class="${cls}">${ch}</span>`}).join('');fitTiles()}
+function fitTiles(){const el=$('word'),n=G.w.word.length,g=n>10?3:6,w=Math.max(18,Math.min(52,Math.floor((el.clientWidth-(n-1)*g)/n)));el.style.setProperty('--g',g+'px');el.style.setProperty('--tw',w+'px')}
+addEventListener('resize',()=>{if(G&&!$('play').hidden)fitTiles()});
 function updateBar(){$('sNum').textContent=G.n;$('sScore').textContent=G.score;$('sStreak').textContent=G.streak}
 function expected(){return G.b.map(i=>G.w.word[i]).join('').toLowerCase()}
 function check(){if(G.locked){next();return}

@@ -66,6 +66,7 @@ h1 small{display:block;font-size:13px;font-weight:800;color:var(--soft);text-ali
 .nextin{color:var(--soft);font-size:14px;margin-top:10px}
 @media (max-height:640px){.k{height:46px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+h1 small.pr{color:var(--near)}
 </style>
 </head>
 <body>
@@ -104,7 +105,7 @@ function paint(){const rows=$('grid').children;
   for(let i=0;i<5;i++){const t=tiles[i];const ch=g?g[i]:(r===guesses.length?cur[i]||'':'');t.textContent=ch;t.className='t'+(sc?' '+sc[i]:ch?' f':'');if(sc)t.style.animationDelay=(i*.12)+'s';else t.style.animationDelay=''}}
  const best={};for(const g of guesses){const sc=score(g,answer);[...g].forEach((ch,i)=>{const v=sc[i],o=best[ch];if(v==='good'||(v==='near'&&o!=='good')||(!o))best[ch]=v})}
  document.querySelectorAll('.k[data-k]').forEach(k=>{const s=best[k.dataset.k];k.className='k'+(k.classList.contains('wide')?' wide':'')+(s?' '+s:'')})
- $('sub').textContent=mode==='daily'?`Catch #${puzzleNo()}`:'Practice game'}
+ $('sub').textContent=mode==='daily'?`#${puzzleNo()} · today’s word for everyone · ${new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`:'Practice · a random word, doesn’t count';$('sub').classList.toggle('pr',mode!=='daily')}
 function toast(m,ms=1400){const old=document.querySelector('.toast');old&&old.remove();const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
 function save(){if(mode==='daily')store.set('wotd.day',{day,guesses,over})}
 function key(k){if(over||busy||!$('ov').hidden)return;
@@ -141,7 +142,7 @@ function startPractice(){mode='practice';answer=ANS[Math.random()*ANS.length|0];
 function help(){$('panel').innerHTML=`<div class="help"><h2>How to play</h2><p>Guess the five-letter word in six tries. After each guess the tiles change color:</p>
  <div class="ex"><div class="t good">s</div><div class="t">h</div><div class="t">e</div><div class="t">l</div><div class="t">l</div></div><p><b style="color:var(--good)">Green</b>: right letter, right spot.</p>
  <div class="ex"><div class="t">c</div><div class="t near">o</div><div class="t">r</div><div class="t">a</div><div class="t">l</div></div><p><b style="color:var(--near)">Gold</b>: in the word, wrong spot.</p>
- <div class="ex"><div class="t">w</div><div class="t">a</div><div class="t">v</div><div class="t miss">e</div><div class="t">s</div></div><p><b>Gray</b>: not in the word.</p><p>A new catch every day at midnight. Practice games are unlimited.</p><div class="btns"><button class="go" id="cl">Let’s play</button></div></div>`;
+ <div class="ex"><div class="t">w</div><div class="t">a</div><div class="t">v</div><div class="t miss">e</div><div class="t">s</div></div><p><b>Gray</b>: not in the word.</p><p><b>Where the word comes from:</b> the daily catch is picked from a list of 705 common five-letter words. Everyone who plays on the same day gets the same word, and a new one arrives at midnight your time.</p><p><b>Practice</b> gives you a random word from the same list as many times as you like. It doesn’t affect your stats. The line under the title always says which one you’re playing.</p><div class="btns"><button class="go" id="cl">Let’s play</button></div></div>`;
  $('ov').hidden=false;$('cl').onclick=()=>{$('ov').hidden=true;store.set('wotd.seenHelp',true)}}
 $('kb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){key(b.dataset.k);b.blur()}});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape'&&!$('ov').hidden){$('ov').hidden=true;return}const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='Enter'||k==='Backspace'||/^[a-z]$/.test(k)){if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&k==='Enter'&&!$('ov').hidden)return;e.preventDefault();key(k)}});

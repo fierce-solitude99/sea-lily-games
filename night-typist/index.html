@@ -182,7 +182,7 @@ const prep=t=>{t=norm(t);if(cfg.diff==='easy')t=t.toLowerCase().replace(/[^a-z0-
 function show(id){for(const s of['menu','play','res'])$(s).hidden=s!==id}
 function pick(){const p=pool();let x;do{x=p[Math.random()*p.length|0]}while(p.length>1&&G&&G.last===x);G.last=x;return x}
 function start(){if(cfg.src==='own'&&!OWN.length){$('ownInfo').textContent='Paste some text and press "Use this text" first.';return}
- G={t0:0,doneChars:0,keys:0,errs:0,started:false,over:false,limit:cfg.len==='one'?0:+cfg.len};
+ G={t0:0,doneChars:0,left:0,keys:0,errs:0,started:false,over:false,limit:cfg.len==='one'?0:+cfg.len};
  $('tLabel').textContent=G.limit?'Left':'Time';$('time').textContent=G.limit?G.limit.toFixed(1):'0.0';
  $('wpm').textContent='0';$('acc').textContent='100%';$('tip').hidden=false;show('play');load();focus()}
 function load(){const x=pick();G.target=prep(x.t);G.src=x.s;$('inp').value='';G.prev='';$('src').textContent='— '+x.s;render();$('box').scrollTop=0}
@@ -197,7 +197,7 @@ $('inp').addEventListener('input',()=>{if(!G||G.over)return;let v=norm($('inp').
  if(!G.started&&v.length){G.started=true;G.t0=performance.now();$('tip').hidden=true}
  if(v.length>G.prev.length){for(let i=G.prev.length;i<v.length;i++){G.keys++;if(v[i]!==G.target[i]){G.errs++;sfx('bad')}else sfx('key')}}
  G.prev=v;render();stats();
- if(v.length===G.target.length&&v===G.target){G.doneChars+=v.length;G.prev='';if(!G.limit)finish(true);else{sfx('ok');load()}}});
+ if(v.length===G.target.length){let ok=0;for(let i=0;i<v.length;i++)if(v[i]===G.target[i])ok++;G.doneChars+=ok;G.left+=v.length-ok;G.prev='';if(!G.limit)finish(true);else{sfx('ok');load()}}});
 $('inp').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
 function correctNow(){let n=0;for(let i=0;i<G.prev.length;i++)if(G.prev[i]===G.target[i])n++;return G.doneChars+n}
 function elapsed(){return G.started?(performance.now()-G.t0)/1000:0}
@@ -212,7 +212,7 @@ function finish(done,quit){if(!G||G.over)return;G.over=true;$('inp').blur();
  $('rTitle').textContent=quit?'You fled the castle':rec?'A new record':'The night is over';
  $('rSub').textContent=G.limit?`${G.limit}-second sprint · ${DIFFS.find(d=>d[0]===cfg.diff)[1]}`:`${G.src} · ${DIFFS.find(d=>d[0]===cfg.diff)[1]}`;
  $('rWpm').textContent=wpm;$('rAcc').textContent=acc+'%';$('rTime').textContent=s.toFixed(1)+'s';$('rRaw').textContent=raw;
- $('rKeys').textContent=`${G.keys} keystrokes, ${G.errs} mistakes, ${c} correct characters.`+(prev!=null&&!rec?` Your best here is ${prev} WPM.`:'');
+ $('rKeys').textContent=`${G.keys} keystrokes, ${G.errs} mistakes`+(G.left?` (${G.left} left unfixed)`:'')+`, ${c} correct characters. Only correct characters count toward WPM.`+(prev!=null&&!rec?` Your best here is ${prev} WPM.`:'');
  sfx(rec?'win':quit?'over':'ok');show('res')}
 $('quit').onclick=()=>finish(false,true);
 $('again').onclick=()=>{sfx('tick');start()};$('home').onclick=()=>{renderMenu();show('menu')};

@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<title>THAT Game Quote Game</title>
+<meta name="claude:search" content="A retro video game quote quiz: guess who said a famous game line, which game it is from, or the missing word, with four multiple-choice answers. Laid back, timed and speed run modes, ten pixel-style color themes, original chiptune music, a talking pixel biker on the menu, streak celebrations, cheat codes, a hidden endless-runner mini-game and a built-in Dracula reader. Similar to a trivia or quiz game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&family=Lora:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101014;--soft:#a8a4ba;--box:#15151c;--text:#f4f2ff;--boxSoft:#a8a4ba;--frame:#f4f2ff;--accent:#ff5b4a;--onAccent:#fff;--choice:#f4f2ff;--choiceText:#15151c;--edge:#000;--good:#3dcc78;--onGood:#fff;--bad:#ff5b4a;--onBad:#fff;--bw:4px;--font:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text)}
+body{font:600 16px/1.3 var(--font);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{border:var(--bw) solid var(--edge);transition:transform .06s,box-shadow .06s,opacity .1s}
+.chunky .btn{box-shadow:4px 4px 0 var(--edge)}
+.chunky .btn:active:not(:disabled){transform:translate(4px,4px);box-shadow:none}
+body:not(.chunky) .btn:active:not(:disabled){opacity:.6}
+.acc{background:var(--accent);color:var(--onAccent)}
+.chc{background:var(--choice);color:var(--choiceText)}
+.full{position:fixed;inset:0;z-index:20;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="chunky">
+
+<style>
+#shake{position:fixed;inset:0}
+#main{position:absolute;left:0;top:0;width:calc(100vw / var(--s,1));height:calc(100% / var(--s,1));transform:scale(var(--s,1));transform-origin:0 0}
+.screen{position:absolute;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;justify-content:center}
+.col{width:100%;max-width:640px;height:100%;display:flex;flex-direction:column;padding:10px 18px}
+.icon{width:44px;height:44px;display:grid;place-items:center;color:var(--soft)}
+.icon svg{width:22px;height:22px}
+/* menu */
+.top{display:flex;align-items:center;justify-content:space-between}
+.that{display:inline-block;font-weight:900;font-size:18px;padding:1px 6px;transform:rotate(-4deg);background:color-mix(in srgb,var(--accent) 18%,transparent);margin-bottom:2px;color:var(--text)}
+.gqg{font-weight:900;font-size:clamp(22px,8vw,30px);color:var(--accent);white-space:nowrap;line-height:1.1}
+.wb{font-weight:700;font-size:17px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow{flex:1 1 4px;min-height:4px}
+.modes{display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;background:var(--box);border:var(--bw) solid var(--frame)}
+.chunky .mrow{box-shadow:4px 4px 0 var(--edge)}
+.chunky .mrow:active{transform:translate(4px,4px);box-shadow:none}
+.mrow .t{font-size:20px;font-weight:700;color:var(--text)}
+.mrow .r{font-size:11px;font-weight:400;color:var(--boxSoft);margin-left:8px}
+.mrow .d{font:500 13px/1.3 system-ui,sans-serif;color:var(--boxSoft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .info{flex:1}
+.play{width:74px;height:44px;display:grid;place-items:center;font-weight:700;background:var(--accent);color:var(--onAccent);border:min(var(--bw),3px) solid var(--edge);flex:none}
+.sr{padding:10px 14px;background:var(--box);border:var(--bw) solid var(--frame)}
+.sr .h{display:flex;align-items:baseline;gap:8px}
+.seg{display:flex;margin:8px 0;border:2px solid var(--soft);border-radius:9px;overflow:hidden}
+.seg button{flex:1;min-height:36px;font:600 13px system-ui,sans-serif;color:var(--text)}
+.seg button[aria-pressed=true]{background:var(--soft);color:var(--bg)}
+.runs{display:flex;gap:10px}
+.runs>div{flex:1;text-align:center}
+.runs .btn{width:100%;min-height:44px;font-size:18px;font-weight:700;border-width:min(var(--bw),3px)}
+.runs small{display:block;font-size:11px;font-weight:400;color:var(--boxSoft);margin-top:4px;font-variant-numeric:tabular-nums}
+</style>
+<div id="shake"><div id="main">
+<section class="screen" id="menu" hidden><div class="col">
+  <div class="top">
+    <button class="icon" id="cheatBtn" aria-label="Cheat codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9h4M8 7v4M15 10h.01M18 8h.01M7 5h10a5 5 0 0 1 5 5v1.5a3.5 3.5 0 0 1-6.3 2.1L15 13H9l-.7.6A3.5 3.5 0 0 1 2 11.5V10a5 5 0 0 1 5-5z"/></svg></button>
+    <button class="icon dots" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="7.5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="16.5" cy="12" r="1" fill="currentColor"/></svg></button>
+  </div>
+  <div aria-label="THAT Game Quote Game"><span class="that">THAT</span><div class="gqg">GAME QUOTE GAME</div></div>
+  <div class="wb" id="wb"></div>
+  <div class="grow"></div>
+  <div id="mbHost"></div>
+  <div class="grow" style="min-height:8px"></div>
+  <div class="modes">
+    <button class="mrow" data-mode="laid"><div class="info"><div><span class="t">Laid back</span><span class="r" id="bLaid"></span></div><div class="d">No timer. Just quotes.</div></div><span class="play">PLAY</span></button>
+    <button class="mrow" data-mode="timed"><div class="info"><div><span class="t">Timed</span><span class="r" id="bTimed"></span></div><div class="d">5 seconds a quote. One miss ends it.</div></div><span class="play">PLAY</span></button>
+    <div class="sr">
+      <div class="h"><span style="font-size:20px;font-weight:700;color:var(--text)">Speed run</span><span style="font:500 13px system-ui,sans-serif;color:var(--boxSoft)">Race the clock</span></div>
+      <div class="seg" role="group" aria-label="On a miss"><button id="segP">Miss: +5 sec</button><button id="segI">Miss: instant fail</button></div>
+      <div class="runs" id="runs"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#game .col{gap:20px;padding:16px 18px}
+#game.compact .col{gap:10px;padding:6px 18px}
+.hdr{display:flex;align-items:center;gap:6px}
+.hdr .ttl{flex:1 1 0;overflow:hidden}
+.hdr .ttl b{display:block;font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr .ttl span{display:block;font-size:12px;font-weight:400;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat{text-align:center;padding:0 2px;flex:none}
+.stat small{display:block;font-size:10px;font-weight:400;color:var(--soft)}
+.stat b{display:block;font-size:16px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.tbar{display:flex;align-items:center;gap:10px}
+.tbar .track{flex:1;height:16px;background:var(--box);border:min(var(--bw),3px) solid var(--frame);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--accent)}
+.tbar b{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.tbar.low i{background:var(--bad)}.tbar.low b{color:var(--bad)}
+.card{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:380px}
+.plate{align-self:flex-start;margin-left:18px;margin-bottom:calc(-1 * var(--bw));position:relative;z-index:1;font-size:16px;font-weight:700;background:var(--accent);color:var(--onAccent);border:var(--bw) solid var(--frame);padding:9px 14px;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compact .plate{padding:6px 14px}
+.box{flex:1 1 auto;min-height:110px;max-height:320px;display:flex;flex-direction:column;gap:18px;padding:28px 22px 22px;background:var(--box);border:var(--bw) solid var(--frame)}
+.compact .box{gap:10px;padding:20px 18px 14px}
+.chunky .box{box-shadow:0 10px 32px rgba(0,0,0,.35)}
+.qt{flex:1 1 auto;min-height:0;overflow:hidden;font-weight:500;color:var(--text);line-height:1.25;-webkit-user-select:text;user-select:text}
+.from{font:500 14px/1.3 system-ui,sans-serif;color:var(--boxSoft)}
+.card.in{animation:slidein .25s ease-out}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}}
+.prompt{font-size:20px;color:var(--accent)}
+.compact .prompt{font-size:17px}
+.prompt.bad{color:var(--bad)}
+.choices{display:flex;flex-direction:column;gap:12px}
+.compact .choices{gap:8px}
+.ch{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:6px 16px;text-align:left;font-size:17px;background:var(--choice);color:var(--choiceText);transition:background .2s,color .2s,opacity .2s}
+.compact .ch{min-height:46px;padding:4px 16px}
+.ch span{flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ch i{font-style:normal;font-size:18px;font-weight:800}
+.ch.good{background:var(--good);color:var(--onGood)}
+.ch.bad{background:var(--bad);color:var(--onBad)}
+.ch.dim{opacity:.5}
+.next{width:100%;min-height:56px;font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center}
+.compact .next{min-height:48px}
+.next.off{visibility:hidden}
+</style>
+<section class="screen" id="game" hidden><div class="col">
+  <div class="hdr"><div class="ttl"><b>THAT GAME QUOTE GAME</b><span id="gMode"></span></div><div id="gStats" style="display:flex;gap:6px"></div><button class="icon dots" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="7.5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="16.5" cy="12" r="1" fill="currentColor"/></svg></button></div>
+  <div class="tbar" id="tbar" aria-label="Time left"><div class="track"><i id="tfill"></i></div><b id="tnum">5.0</b></div>
+  <div class="card" id="card"><div class="plate" id="plate"></div><div class="box"><div class="qt" id="qt"></div><div class="from" id="from"></div></div></div>
+  <div class="prompt" id="prompt"></div>
+  <div class="choices" id="choices"></div>
+  <button class="btn acc next off" id="next"></button>
+</div></section>
+</div></div>
+
+<style>
+/* speech bubble + pixel bike */
+.bubw{display:flex;flex-direction:column;align-items:center;animation:pop .3s cubic-bezier(.3,1.6,.6,1)}
+@keyframes pop{from{transform:scale(.65);opacity:0}}
+.bub{position:relative;padding:14px 18px;background:var(--box);color:var(--text);border:var(--bw) solid var(--frame);font-weight:700;line-height:1.25;text-align:left}
+.bub .gh{visibility:hidden}
+.bub .vi{position:absolute;left:18px;right:18px;top:14px}
+.tail{width:22px;height:14px;background:var(--frame);clip-path:polygon(0 0,100% 0,50% 100%)}
+.mb{position:relative;overflow:hidden;width:100%}
+.mb .say{height:76px;display:flex;align-items:flex-end;justify-content:center}
+.mb .say .bubw{max-width:330px}
+.mb .lane{height:60px;position:relative;display:flex;justify-content:center;align-items:flex-end}
+.mb .rd{height:2px;background:color-mix(in srgb,var(--soft) 40%,transparent)}
+.mb .w1,.mb .w2,.mb .w3,.mb .w4,.mb .w5{position:relative}
+.mb .w4{transform-origin:100% 100%}.mb .w5{transform-origin:0 100%}
+.mb canvas.bike{display:block;cursor:pointer}
+.mb canvas.dust{position:absolute;left:-40px;bottom:-2px;width:44px;height:26px;pointer-events:none}
+</style>
+
+<style>
+/* splash */
+#splash{position:fixed;inset:0;z-index:100;background:linear-gradient(#0b4f6c,#03203a);cursor:pointer}
+#splash canvas{position:absolute;inset:0;width:100%;height:100%}
+#slt{position:absolute;left:0;right:0;top:50%;margin-top:60px;display:flex;justify-content:center;font:800 40px/1.2 Nunito,ui-rounded,system-ui,sans-serif;color:#fff;text-shadow:3px 3px 0 rgba(255,79,139,.7);pointer-events:none;white-space:pre}
+</style>
+<div id="splash" aria-label="Sea Lily Games"><canvas id="slc"></canvas><div id="slt"></div></div>
+
+<style>
+/* welcome */
+#welcome .wcol{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:40px 24px}
+#welcome .say{min-height:90px;display:flex;align-items:flex-end;justify-content:center}
+#welcome .bub{font-size:22px}
+#welcome .road{height:3px;background:color-mix(in srgb,var(--soft) 50%,transparent)}
+.nameIn{width:100%;min-height:56px;padding:0 16px;font-size:22px;font-weight:700;background:var(--choice);color:var(--choiceText);border:var(--bw) solid var(--edge);-webkit-user-select:text;user-select:text}
+.nameIn::placeholder{color:var(--choiceText);opacity:.45}
+.err{font:500 14px system-ui,sans-serif;color:var(--bad);margin:8px 0 0}
+.wide{width:100%;min-height:52px;font-size:18px;font-weight:700;margin-top:10px}
+.slideup{animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+</style>
+<section class="full" id="welcome" hidden><div class="wcol">
+  <div class="say" id="wSay"></div>
+  <div style="overflow:hidden"><div id="wBikeWrap" style="display:flex;justify-content:center"></div></div>
+  <div class="road"></div>
+  <form id="wForm" hidden class="slideup" autocomplete="off">
+    <input class="nameIn" id="wName" maxlength="16" placeholder="Your name" autocapitalize="words" autocorrect="off" spellcheck="false" aria-label="Your name">
+    <p class="err" id="wErr" hidden></p>
+    <button class="btn acc wide">That’s me</button>
+  </form>
+</div></section>
+
+<style>
+/* results + conquered */
+#results{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:fadein .35s}
+@keyframes fadein{from{opacity:0}}
+#results .rb{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:420px}
+#results .say{min-height:60px;display:flex;align-items:flex-end;justify-content:center;width:100%}
+#results .say .bubw{max-width:330px}
+#results .card2{width:100%;padding:24px;background:var(--box);border:var(--bw) solid var(--frame);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;animation:popin .4s cubic-bezier(.3,1.4,.6,1)}
+@keyframes popin{from{transform:scale(.9);opacity:0}}
+.hl{font-size:24px;font-weight:900;color:var(--accent)}.hl.bad{color:var(--bad)}
+.huge{font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.huge.x{font-size:72px}
+.sm{font:500 15px system-ui,sans-serif;color:var(--boxSoft)}
+.two{display:flex;gap:12px;width:100%;padding-top:6px}
+.two .btn{flex:1;min-height:50px;font-size:17px;font-weight:700}
+#conq .cw{max-width:640px;margin:0 auto;padding:68px 28px 28px;display:flex;flex-direction:column;gap:22px;overflow:auto;height:100%}
+#conq h2{margin:0;font-size:44px;font-weight:900;line-height:1.05}
+</style>
+<div id="results" hidden></div>
+<section class="full" id="conq" hidden><div class="cw">
+  <h2>You did.</h2><h2 style="color:var(--accent)">You actually did it!</h2>
+  <div style="font-size:30px;font-weight:700">Congratulations!</div>
+  <div style="font-size:20px;font-weight:400;color:var(--soft)">I wasn’t like actually expecting this, though, so…</div>
+  <div style="font-size:20px;font-weight:700">Back to the menu you go.</div>
+  <div style="font-size:15px;font-weight:400;color:var(--soft)" id="cqScore"></div>
+  <button class="btn acc wide" id="cqBack" style="min-height:56px">Back to the menu</button>
+</div></section>
+
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40" aria-hidden="true"></canvas>
+
+<style>
+/* settings popover, theme sheet, confirm */
+#pop{position:fixed;z-index:60;min-width:250px;max-width:calc(100vw - 20px);background:var(--box);color:var(--text);border:2px solid var(--frame);box-shadow:0 12px 40px rgba(0,0,0,.45);padding:6px 0;font:500 16px system-ui,sans-serif}
+#pop button,#pop .row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:0 16px;text-align:left}
+#pop button:hover{background:color-mix(in srgb,var(--text) 8%,transparent)}
+#pop .note{font-size:13px;color:var(--soft);padding:6px 16px}
+#pop .danger{color:var(--bad)}
+#pop hr{border:0;border-top:1px solid color-mix(in srgb,var(--soft) 35%,transparent);margin:4px 0}
+.sw{width:44px;height:26px;border-radius:13px;background:color-mix(in srgb,var(--soft) 45%,transparent);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:var(--good)}.sw.on::after{transform:translateX(18px)}
+#scrim{position:fixed;inset:0;z-index:55}
+#sheet{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+#sheet .sh{width:100%;max-width:520px;max-height:85%;overflow:auto;background:#f2f2f7;color:#111;border-radius:16px 16px 0 0;padding:0 0 calc(12px + env(safe-area-inset-bottom));font:500 17px system-ui,sans-serif;animation:up .3s ease-out}
+@media (prefers-color-scheme:dark){#sheet .sh{background:#1c1c1e;color:#fff}}
+#sheet .shh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:inherit;font-weight:700}
+#sheet .shh button{color:#0a84ff;font-weight:700;min-height:44px}
+#sheet .th{display:flex;align-items:center;gap:14px;width:100%;padding:8px 16px;text-align:left;min-height:66px}
+#sheet .pv{width:64px;height:50px;border-radius:8px;padding:6px;flex:none;border:1px solid rgba(128,128,128,.3)}
+#sheet .pv i{display:block;width:22px;height:7px;margin-bottom:4px}
+#sheet .pv b{display:grid;place-items:center;width:52px;height:26px;font-size:13px;font-weight:700}
+#sheet .th .nm{flex:1}
+#confirm{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:24px}
+#confirm .cb{max-width:340px;background:var(--box);color:var(--text);border:var(--bw) solid var(--frame);padding:20px;font:500 16px/1.4 system-ui,sans-serif;text-align:center}
+#confirm .two .btn{font-family:var(--font)}
+</style>
+<div id="scrim" hidden></div>
+<div id="pop" hidden role="menu"></div>
+<div id="sheet" hidden><div class="sh"><div class="shh"><span>Theme</span><button id="shDone">Done</button></div><div id="shList"></div></div></div>
+<div id="confirm" hidden><div class="cb"><p style="margin:0 0 16px">Reset your best streaks, best times and lifetime stats?</p><div class="two"><button class="btn chc" id="cfNo">Cancel</button><button class="btn" id="cfYes" style="background:var(--bad);color:var(--onBad)">Reset stats</button></div></div></div>
+
+<style>
+/* cheat pad */
+#cheats .cw{max-width:560px;margin:0 auto;height:100%;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:22px}
+#cheats .disp{min-height:64px;display:grid;place-items:center;background:var(--box);border:var(--bw) solid var(--frame);font-size:22px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;padding:0 10px}
+#cheats .disp.empty{color:var(--boxSoft)}
+#cheats .ban{background:var(--accent);color:var(--onAccent);padding:10px 14px;text-align:center;font-weight:700;animation:popin .3s}
+.pad{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:22px 16px 44px;background:var(--box);border:var(--bw) solid var(--frame);border-radius:28px}
+.dp{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}
+.dp button,.dp span{background:var(--choice);color:var(--choiceText);border:2px solid var(--edge);font:700 18px system-ui,sans-serif}
+.dp span{background:var(--edge)}
+.dp button:active{opacity:.6}
+.ab{display:flex;gap:12px;align-items:flex-start}
+.ab button{width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--onAccent);border:var(--bw) solid var(--edge);font-size:26px;font-weight:900}
+.ab button:active,.stbtn:active{opacity:.6}
+.ab .bB{margin-top:22px}
+.stbtn{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);min-width:88px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--choice);color:var(--choiceText);border:2px solid var(--edge);font-size:13px;font-weight:900}
+.cfoot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:14px;font-weight:400;color:var(--soft)}
+.cfoot button{color:var(--accent);font-weight:700;min-height:44px;font-size:15px}
+.ugrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ugrid .btn{min-height:46px;font-size:14px;font-weight:700;border-width:2px;padding:0 8px}
+</style>
+<section class="full" id="cheats" hidden><div class="cw">
+  <div class="top"><span style="font-size:26px;font-weight:900;color:var(--accent)">CHEATS</span><button class="icon" id="chClose" aria-label="Close" style="font-size:20px;font-weight:700">✕</button></div>
+  <div class="disp empty" id="chDisp">Enter a code</div>
+  <div id="chBan"></div>
+  <div class="pad">
+    <div class="dp"><span style="visibility:hidden"></span><button data-k="up" aria-label="Up">▲</button><span style="visibility:hidden"></span><button data-k="left" aria-label="Left">◀</button><span></span><button data-k="right" aria-label="Right">▶</button><span style="visibility:hidden"></span><button data-k="down" aria-label="Down">▼</button><span style="visibility:hidden"></span></div>
+    <div class="ab"><button class="bB" data-k="b" aria-label="B button">B</button><button data-k="a" aria-label="A button">A</button></div>
+    <button class="stbtn" data-k="start" aria-label="Start button">START</button>
+  </div>
+  <div><div class="cfoot"><span id="chCount"></span><button id="chClear">Clear</button></div><div id="chUnl"></div></div>
+</div></section>
+
+<style>
+/* dracula reader */
+#reader{display:flex;flex-direction:column}
+#reader .rbar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--bg);position:relative;z-index:2}
+.rnd{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--onAccent);display:grid;place-items:center;font-weight:800;position:relative;overflow:hidden;flex:none}
+.rnd select{position:absolute;inset:0;opacity:0;font-size:16px}
+#rPos{flex:1;text-align:center}
+#rPos span{display:inline-block;padding:8px 12px;border-radius:20px;background:color-mix(in srgb,var(--box) 92%,transparent);font:600 13px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#rScroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+#rBody{max-width:680px;margin:0 auto;padding:0 22px 60px;font:400 18px/1.65 Lora,Georgia,serif;color:var(--text);-webkit-user-select:text;user-select:text}
+#rBody p{margin:0 0 16px}
+#rBody .chap{font-weight:700;font-size:22px;color:var(--accent);margin-top:28px}
+#rBody .caps{font-weight:600;font-size:15px;letter-spacing:1px;color:var(--soft)}
+#rBody .star{text-align:center;color:var(--soft)}
+#rNote{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;background:var(--accent);color:var(--onAccent);border-radius:30px;padding:12px 16px;font:500 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;white-space:nowrap;max-width:calc(100% - 24px);animation:popin .35s}
+#rNote button{text-decoration:underline;font-weight:700}
+</style>
+<section class="full" id="reader" hidden>
+  <div class="rbar"><span class="rnd" aria-label="Chapters">☰<select id="rCh" aria-label="Jump to chapter"></select></span><div id="rPos"></div><button class="rnd" id="rClose" aria-label="Close Dracula">✕</button></div>
+  <div id="rScroll"><div id="rBody"></div></div>
+</section>
+
+<style>
+/* bike run */
+#runner canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#runner .hud{position:absolute;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));display:flex;gap:14px;align-items:center;pointer-events:none}
+#runner .hud .stat{text-align:left}
+#runner .hud .stat b{font-size:22px;font-weight:900}
+#runner .hud button{pointer-events:auto;width:44px;height:44px;background:var(--choice);color:var(--choiceText);border:min(var(--bw),3px) solid var(--edge);font-weight:800}
+#runner .rc{position:absolute;inset:0;display:grid;place-items:center;padding:24px;pointer-events:none}
+#runner .rc>div{pointer-events:auto}
+#runner .rc>div{width:100%;max-width:360px;padding:24px;background:var(--box);border:var(--bw) solid var(--frame);display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;animation:popin .3s}
+</style>
+<section class="full" id="runner" hidden><canvas id="rnc"></canvas>
+  <div class="hud"><div class="stat"><small>SCORE</small><b id="rnS">0</b></div><div class="stat"><small>BEST</small><b id="rnB" style="color:var(--accent)">0</b></div><div style="flex:1"></div><button id="rnPause" aria-label="Pause">❚❚</button><button id="rnX" aria-label="End game">✕</button></div>
+  <div class="rc" id="rnCard"></div>
+</section>
+
+<script>
+const QUOTES=[["It's dangerous to go alone! Take this.","Old Man","The Legend of Zelda"],["Hey! Listen!","Navi","Ocarina of Time"],["You've met with a terrible fate, haven't you?","Happy Mask Salesman","Majora's Mask"],["I am Error.","Error","Zelda II: The Adventure of Link"],["Thank you Mario! But our princess is in another castle!","Toad","Super Mario Bros."],["It's-a me, Mario!","Mario","Super Mario 64"],["Let's-a go!","Mario","Super Mario series"],["Do a barrel roll!","Peppy Hare","Star Fox 64"],["Never give up. Trust your instincts.","James McCloud","Star Fox 64"],["Can't let you do that, Star Fox!","Wolf O'Donnell","Star Fox 64"],["Show me your moves!","Captain Falcon","Super Smash Bros."],["Falcon Punch!","Captain Falcon","Super Smash Bros."],["The last Metroid is in captivity. The galaxy is at peace.","Samus Aran","Super Metroid"],["Fuzzy Pickles!","Photo Man","EarthBound"],["Join the Nintendo Fun Club today, Mac!","Doc Louis","Punch-Out!!"],["Stay fresh!","Callie and Marie","Splatoon"],["Now it's Reyn time!","Reyn","Xenoblade Chronicles"],["I'm really feeling it!","Shulk","Xenoblade Chronicles"],["This isn't the time to use that!","Professor Oak","Pokémon Red and Blue"],["Now tell me. Are you a boy? Or are you a girl?","Professor Oak","Pokémon FireRed and LeafGreen"],["Smell ya later!","Blue","Pokémon Red and Blue"],["It's super effective!","Battle text","Pokémon series"],["Hello there! Welcome to the world of Pokémon!","Professor Oak","Pokémon Red and Blue"],["Objection!","Phoenix Wright","Ace Attorney"],["Hold it!","Phoenix Wright","Ace Attorney"],["War. War never changes.","Narrator","Fallout"],["Patrolling the Mojave almost makes you wish for a nuclear winter.","NCR Ranger","Fallout: New Vegas"],["Truth is, the game was rigged from the start.","Benny","Fallout: New Vegas"],["Ring-a-ding-ding, baby.","Benny","Fallout: New Vegas"],["Another settlement needs your help.","Preston Garvey","Fallout 4"],["Would you kindly?","Atlas","BioShock"],["A man chooses. A slave obeys.","Andrew Ryan","BioShock"],["We all make choices, but in the end our choices make us.","Andrew Ryan","BioShock"],["Bring us the girl and wipe away the debt.","Message","BioShock Infinite"],["There's always a lighthouse. There's always a man. There's always a city.","Elizabeth","BioShock Infinite"],["The cake is a lie.","Wall scrawl","Portal"],["Oh, it's you.","GLaDOS","Portal 2"],["For science. You monster.","GLaDOS","Portal 2"],["I'm in space!","Space Core","Portal 2"],["Science isn't about why. It's about why not!","Cave Johnson","Portal 2"],["When life gives you lemons, don't make lemonade.","Cave Johnson","Portal 2"],["Rise and shine, Mister Freeman. Rise and... shine.","G-Man","Half-Life 2"],["The right man in the wrong place can make all the difference in the world.","G-Man","Half-Life 2"],["Prepare for unforeseen consequences.","G-Man","Half-Life 2: Episode Two"],["Hey, you. You're finally awake.","Ralof","Skyrim"],["I used to be an adventurer like you, then I took an arrow in the knee.","Guard","Skyrim"],["Let me guess... someone stole your sweetroll.","Guard","Skyrim"],["Do you get to the Cloud District very often?","Nazeem","Skyrim"],["Fus Ro Dah!","The Dragonborn","Skyrim"],["Wait... I know you.","Guard","Skyrim"],["Stop right there, criminal scum!","Guard","Oblivion"],["M'aiq knows much, tells some.","M'aiq the Liar","Oblivion"],["You n'wah!","Dunmer townsfolk","Morrowind"],["Nothing is true, everything is permitted.","The Creed","Assassin's Creed"],["We work in the dark to serve the light.","The Creed","Assassin's Creed"],["Requiescat in pace.","Ezio Auditore","Assassin's Creed II"],["Kept you waiting, huh?","Solid Snake","Metal Gear Solid 2"],["War has changed.","Old Snake","Metal Gear Solid 4"],["Snake? Snake?! SNAAAAKE!","Colonel Campbell","Metal Gear Solid"],["Nanomachines, son!","Senator Armstrong","Metal Gear Rising: Revengeance"],["Wake me when you need me.","Master Chief","Halo 3"],["Sir, finishing this fight.","Master Chief","Halo 3"],["Were it so easy.","The Arbiter","Halo 3"],["Don't make a girl a promise if you know you can't keep it.","Cortana","Halo 3"],["Thought I'd try shooting my way out. Mix things up a little.","Master Chief","Halo 3"],["What is a man? A miserable little pile of secrets!","Dracula","Castlevania: Symphony of the Night"],["Get over here!","Scorpion","Mortal Kombat"],["Finish him!","Announcer","Mortal Kombat"],["Toasty!","Dan Forden","Mortal Kombat II"],["Hadouken!","Ryu","Street Fighter"],["Shoryuken!","Ken","Street Fighter"],["Yoga Fire!","Dhalsim","Street Fighter II"],["Sonic Boom!","Guile","Street Fighter II"],["You're too slow!","Sonic","Super Smash Bros. Brawl"],["Praise the sun!","Solaire of Astora","Dark Souls"],["If only I could be so grossly incandescent!","Solaire of Astora","Dark Souls"],["Yet in the Age of Ancients, the world was unformed, shrouded by fog.","Narrator","Dark Souls"],["YOU DIED","Death screen","Dark Souls"],["A hunter must hunt.","Eileen the Crow","Bloodborne"],["Fear the Old Blood.","Master Willem","Bloodborne"],["Tonight, Gehrman joins the hunt.","Gehrman","Bloodborne"],["Put these foolish ambitions to rest.","Margit, the Fell Omen","Elden Ring"],["I command thee, kneel!","Margit, the Fell Omen","Elden Ring"],["Arise now, ye Tarnished.","Narrator","Elden Ring"],["Hesitation is defeat.","Isshin Ashina","Sekiro: Shadows Die Twice"],["Stay a while and listen.","Deckard Cain","Diablo II"],["Ah... fresh meat!","The Butcher","Diablo"],["Not even death can save you from me.","Diablo","Diablo II"],["Had to be me. Someone else might have gotten it wrong.","Mordin Solus","Mass Effect 3"],["I'm Commander Shepard, and this is my favorite store on the Citadel.","Commander Shepard","Mass Effect 2"],["Does this unit have a soul?","Legion","Mass Effect 2"],["Assuming direct control.","Harbinger","Mass Effect 2"],["Wrex. Shepard.","Urdnot Wrex","Mass Effect"],["There is no Shepard without Vakarian.","Garrus Vakarian","Mass Effect 3"],["I should go.","Commander Shepard","Mass Effect series"],["Endure and survive.","Ellie","The Last of Us"],["When you're lost in the darkness, look for the light.","The Fireflies","The Last of Us"],["Boy!","Kratos","God of War"],["Don't be sorry. Be better.","Kratos","God of War"],["Wind's howling.","Geralt of Rivia","The Witcher 3"],["Place of power, gotta be.","Geralt of Rivia","The Witcher 3"],["Damn, you're ugly.","Geralt of Rivia","The Witcher 3"],["Wake up, Samurai. We have a city to burn.","Johnny Silverhand","Cyberpunk 2077"],["Did I ever tell you what the definition of insanity is?","Vaas Montenegro","Far Cry 3"],["Ah shit, here we go again.","CJ","Grand Theft Auto: San Andreas"],["You forget a thousand things every day, pal. Make sure this is one of 'em.","Michael De Santa","Grand Theft Auto V"],["Remember, no Russian.","Makarov","Call of Duty: Modern Warfare 2"],["Press F to pay respects.","Button prompt","Call of Duty: Advanced Warfare"],["Nothing is more badass than treating a woman with respect!","Mr. Torgue","Borderlands 2"],["STRIP THE FLESH! SALT THE WOUND!","Psycho","Borderlands 2"],["We're thieves in a world that don't want us no more.","Arthur Morgan","Red Dead Redemption 2"],["I have a plan.","Dutch van der Linde","Red Dead Redemption 2"],["People don't forget. Nothing gets forgiven.","John Marston","Red Dead Redemption"],["Sic parvis magna.","Nathan Drake","Uncharted 3"],["I never asked for this.","Adam Jensen","Deus Ex: Human Revolution"],["What a shame.","JC Denton","Deus Ex"],["Look at you, hacker. A pathetic creature of meat and bone.","SHODAN","System Shock 2"],["In my restless dreams, I see that town. Silent Hill.","Mary","Silent Hill 2"],["You were almost a Jill sandwich!","Barry Burton","Resident Evil"],["Where's everyone going? Bingo?","Leon S. Kennedy","Resident Evil 4"],["Your right hand comes off?","Leon S. Kennedy","Resident Evil 4"],["What're ya buyin'?","The Merchant","Resident Evil 4"],["Stranger, stranger... now that's a weapon!","The Merchant","Resident Evil 4"],["S.T.A.R.S....","Nemesis","Resident Evil 3"],["Make us whole.","The Marker","Dead Space"],["It's not a lake. It's an ocean.","Alan Wake","Alan Wake"],["Uh, hello? Hello, hello?","Phone Guy","Five Nights at Freddy's"],["This is the story of a man named Stanley.","The Narrator","The Stanley Parable"],["It's time to kick ass and chew bubble gum... and I'm all outta gum.","Duke Nukem","Duke Nukem 3D"],["Hail to the king, baby.","Duke Nukem","Duke Nukem 3D"],["Rip and tear, until it is done.","Narrator","Doom Eternal"],["They are rage, brutal, without mercy. But you... you will be worse.","Narrator","Doom (2016)"],["Jackpot!","Dante","Devil May Cry"],["This party's getting crazy! Let's rock!","Dante","Devil May Cry"],["I need more power!","Vergil","Devil May Cry 3"],["All your base are belong to us.","CATS","Zero Wing"],["Somebody set up us the bomb.","Mechanic","Zero Wing"],["The President has been kidnapped by ninjas. Are you a bad enough dude to rescue the President?","Intro","Bad Dudes"],["Congratulation. This story is happy end. Thank you.","Ending screen","Ghostbusters (NES)"],["A winner is you.","Victory screen","Pro Wrestling (NES)"],["You spoony bard!","Tellah","Final Fantasy IV"],["Son of a submariner!","Kefka","Final Fantasy VI"],["Not interested.","Cloud Strife","Final Fantasy VII"],["Let's mosey.","Cloud Strife","Final Fantasy VII"],["Whatever.","Squall Leonhart","Final Fantasy VIII"],["You don't need a reason to help people.","Zidane Tribal","Final Fantasy IX"],["Listen to my story. This may be our last chance.","Tidus","Final Fantasy X"],["Kupo!","Moogle","Final Fantasy series"],["May your heart be your guiding key.","Kingdom Hearts","Kingdom Hearts series"],["My friends are my power!","Sora","Kingdom Hearts"],["I am thou, thou art I.","Persona","Persona series"],["Looking cool, Joker!","Morgana","Persona 5"],["Take your time.","Loading screen","Persona 5"],["Glory to mankind.","YoRHa","NieR: Automata"],["Despite everything, it's still you.","Mirror","Undertale"],["You're filled with determination.","Save point","Undertale"],["Do you wanna have a bad time?","Sans","Undertale"],["Geeettttttt dunked on!!!","Sans","Undertale"],["In this world, it's kill or be killed.","Flowey","Undertale"],["Stay determined!","Asgore","Undertale"],["Blood and darkness!","Zagreus","Hades"],["There is no escape.","Hades","Hades"],["Proper story's supposed to start at the beginning. Ain't so simple with this one.","Rucks","Bastion"],["Do you feel like a hero yet?","Loading screen","Spec Ops: The Line"],["What can change the nature of a man?","The Transcendent One","Planescape: Torment"],["Go for the eyes, Boo! Go for the eyes!","Minsc","Baldur's Gate"],["Query: Is there someone that you need killed, master?","HK-47","Knights of the Old Republic"],["Cheers, love! The cavalry's here!","Tracer","Overwatch"],["It's high noon.","Cassidy","Overwatch"],["Nerf this!","D.Va","Overwatch"],["Heroes never die!","Mercy","Overwatch"],["Justice rains from above!","Pharah","Overwatch"],["Nope.","The Engineer","Team Fortress 2"],["Spy's sappin' my sentry!","The Engineer","Team Fortress 2"],["Sandvich make me strong!","The Heavy","Team Fortress 2"],["You require more vespene gas.","Adviser","StarCraft"],["Spawn more overlords.","Adviser","StarCraft"],["Nuclear launch detected.","Adviser","StarCraft"],["Hell, it's about time.","Tychus Findlay","StarCraft II"],["Work, work.","Peon","Warcraft III"],["Zug zug.","Peon","Warcraft"],["Frostmourne hungers.","Arthas","Warcraft III"],["You are not prepared!","Illidan Stormrage","World of Warcraft"],["Lok'tar ogar!","Orcs of the Horde","Warcraft"],["For the Horde!","The Horde","World of Warcraft"],["Wololo.","Monk","Age of Empires"],["Keep on keeping on.","Player sign","Death Stranding"],["Hey hey, come on over, have some fun with Crazy Taxi!","Announcer","Crazy Taxi"],["Don't deal with the Devil.","Tagline","Cuphead"],["Looks like death wasn't ready for you yet.","The Boss","Metal Gear Solid 3"],["Fatality.","Announcer","Mortal Kombat"],["Medic!","Every class","Team Fortress 2"],["It's a secret to everybody.","Moblin","The Legend of Zelda"],["Dodongo dislikes smoke.","Old Man","The Legend of Zelda"],["Grumble, grumble...","Goriya","The Legend of Zelda"],["Pay me for the door repair charge.","Old Woman","The Legend of Zelda"],["Master, the batteries in your Wii Remote are nearly depleted.","Fi","Skyward Sword"],["A sword wields no strength unless the hand that holds it has courage.","Hero's Shade","Twilight Princess"],["Booker, catch!","Elizabeth","BioShock Infinite"],["Finish the fight.","Tagline","Halo 3"]];
+</script>
+<script>
+{
+// ---------- storage ----------
+const S={get(k,d){try{const v=localStorage.getItem('gqg.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){try{localStorage.setItem('gqg.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('gqg.'+k)}catch(e){}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=s=>new Promise(r=>setTimeout(r,s*1000));
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const hx=n=>'#'+n.toString(16).padStart(6,'0');
+
+let playerName=S.get('playerName',''),musicOn=S.get('musicOn',true),sfxOn=S.get('sfxOn',true),themeID=S.get('theme','arcade'),
+ instantFail=S.get('instantFail',false),menuRider=S.get('menuRider','biker'),cheatsFound=S.get('cheatsFound',[]);
+
+// ---------- themes (from Themes.swift) ----------
+const FONTS={mono:"'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace",def:"Inter,system-ui,-apple-system,'Segoe UI',sans-serif",serif:"Lora,Georgia,'Times New Roman',serif",round:"Nunito,ui-rounded,system-ui,sans-serif"};
+const K=['bg','soft','box','text','boxSoft','frame','accent','onAccent','choice','choiceText','edge','good','onGood','bad','onBad'];
+const pal=(id,name,dark,font,border,chunky,...c)=>{const p={id,name,dark,font,border,chunky};K.forEach((k,i)=>p[k]=c[i]);return p};
+const SECRET=pal('nosferatu','Nosferatu',true,'serif',3,true,0x0B0708,0x8C7B6E,0x150C0D,0xEFE6D8,0x8C7B6E,0xEFE6D8,0xA3121E,0xEFE6D8,0xEFE6D8,0x0B0708,0x000000,0x4F7A3A,0xFFFFFF,0xA3121E,0xEFE6D8);
+const THEMES=[
+ pal('arcade','Arcade',true,'mono',4,true,0x101014,0xA8A4BA,0x15151C,0xF4F2FF,0xA8A4BA,0xF4F2FF,0xFF5B4A,0xFFFFFF,0xF4F2FF,0x15151C,0x000000,0x3DCC78,0xFFFFFF,0xFF5B4A,0xFFFFFF),
+ pal('plain','Plain',false,'def',1.5,false,0xFFFFFF,0x555555,0xFFFFFF,0x000000,0x555555,0x000000,0x000000,0xFFFFFF,0xFFFFFF,0x000000,0x000000,0x1A7F37,0xFFFFFF,0xCF222E,0xFFFFFF),
+ pal('plain-dark','Plain Dark',true,'def',1.5,false,0x000000,0xAAAAAA,0x000000,0xFFFFFF,0xAAAAAA,0xFFFFFF,0xFFFFFF,0x000000,0x000000,0xFFFFFF,0xFFFFFF,0x3FB950,0x000000,0xF85149,0x000000),
+ pal('pocket','Pocket Green',false,'mono',4,true,0x9BBC0F,0x306230,0x8BAC0F,0x0F380F,0x306230,0x0F380F,0x306230,0x9BBC0F,0x8BAC0F,0x0F380F,0x0F380F,0x0F380F,0x9BBC0F,0x306230,0x9BBC0F),
+ pal('terminal','Terminal',true,'mono',2,false,0x000000,0x1F9940,0x031A08,0x33FF66,0x1F9940,0x33FF66,0x33FF66,0x000000,0x000000,0x33FF66,0x33FF66,0x33FF66,0x000000,0xFF3B3B,0x000000),
+ pal('red-visor','Red Visor',true,'mono',3,true,0x000000,0xB01E1E,0x140000,0xFF3030,0xB01E1E,0xFF3030,0xFF3030,0x000000,0x2A0000,0xFF5050,0xFF3030,0xFF3030,0x000000,0x5A0000,0xFF8080),
+ pal('synthwave','Synthwave',true,'round',3,true,0x1B0F33,0xB9A6E0,0x2A1450,0xFEF6FF,0xB9A6E0,0xFF4FD8,0xFF4FD8,0x1B0F33,0x2A1450,0xFEF6FF,0x3AD8FF,0x3AD8FF,0x1B0F33,0xFF6B6B,0x1B0F33),
+ pal('parchment','Parchment',false,'serif',2.5,true,0xEFE2C4,0x6B5843,0xF8EED6,0x3B2A1A,0x6B5843,0x6B4A2B,0x8A2C1C,0xF8EED6,0xF8EED6,0x3B2A1A,0x6B4A2B,0x3D6B2A,0xFFFFFF,0x8A2C1C,0xFFFFFF),
+ pal('candy','Candy',false,'round',3,true,0xFFE8F1,0x9A6A86,0xFFFFFF,0x4A2A4A,0x9A6A86,0xFF8FC0,0xFF5FA2,0xFFFFFF,0xFFFFFF,0x4A2A4A,0xFF8FC0,0x2FBF8F,0xFFFFFF,0xFF5F6D,0xFFFFFF),
+ pal('ocean','Deep Sea',true,'round',3,true,0x062A3A,0x8FC3CF,0x0B3D52,0xE6FBFF,0x8FC3CF,0x7FE3F0,0x2EE6C5,0x062A3A,0xE6FBFF,0x062A3A,0x021A24,0x2EE6C5,0x062A3A,0xFF6B81,0x062A3A)];
+const themeNamed=id=>[...THEMES,SECRET].find(p=>p.id===id)||THEMES[0];
+let T=themeNamed(themeID);
+function applyTheme(){T=themeNamed(themeID);const r=document.documentElement.style;K.forEach(k=>r.setProperty('--'+k,hx(T[k])));
+ r.setProperty('--bw',T.border+'px');r.setProperty('--font',FONTS[T.font]);document.body.classList.toggle('chunky',T.chunky);
+ r.colorScheme=T.dark?'dark':'light';document.querySelector('meta[name=theme-color]').content=hx(T.bg);redrawBikes()}
+const fontCSS=(size,w=600)=>`${w} ${size}px ${FONTS[T.font]}`;
+
+// ---------- chiptune (port of Chiptune.swift) ----------
+const Chip=(()=>{
+ const st={musicOn:false,sfxOn,bpm:132,pending:0,sr:44100,left:0,step:0,leadF:0,leadP:0,leadT:99,bassF:0,bassP:0,bassT:99,kickP:0,kickT:99,snareT:99,hatT:99,ns:0x2545F491,lastN:0,pre:0,idx:0,sT:0,sP:0,boomT:99,boomLow:0};
+ const ROOTS=[45,41,48,43];
+ const LEAD=[69,0,72,0,76,0,0,74,72,0,69,0,0,0,64,67,69,0,0,72,0,0,77,0,76,0,74,0,72,0,0,0,67,0,72,0,76,0,79,0,77,0,76,0,74,0,72,0,74,0,0,71,0,0,67,0,71,0,74,0,79,0,76,74];
+ const vroom=[];for(let i=0;i<28;i++)vroom.push([34+i*.9+(i%2?.6:0),.04]);vroom.push([60,.05],[58,.05],[56,.05],[55,.2]);
+ const SFX=[[],[[84,.06],[88,.06],[91,.06],[96,.14]],[[55,.12],[49,.26]],[[72,.05],[76,.05],[79,.05],[84,.05],[88,.05],[91,.05],[96,.3]],vroom,[[48,.07],[43,.07],[36,.07],[31,.4]],[[96,.03]],[[67,.07],[71,.07],[74,.07],[79,.07],[83,.07],[86,.07],[91,.3]]];
+ const DUTY=[.5,.25,.5,.125,.5,.5,.25,.125];
+ const fq=m=>440*Math.pow(2,(m-69)/12);
+ function trig(){const bar=st.step/16|0,s=st.step%16,n=LEAD[st.step];
+  if(n>0){st.leadF=fq(n);st.leadT=0}
+  if(s%2===0){st.bassF=fq(ROOTS[bar]+(s%4===2?12:0));st.bassT=0;st.hatT=0}
+  if(s===0||s===8||(bar===3&&s===14)){st.kickT=0;st.kickP=0}
+  if(s===4||s===12)st.snareT=0;
+  st.step=(st.step+1)%LEAD.length}
+ function noise(){let x=st.ns;x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;st.ns=x;return x/4294967295*2-1}
+ function next(){const dt=1/st.sr;let m=0;
+  if(st.musicOn){if(st.left<=0){trig();st.left+=60/st.bpm/4*st.sr}st.left-=1}
+  if(st.leadT<3){st.leadP+=st.leadF*dt;st.leadP-=Math.floor(st.leadP);const env=(.35+.65*Math.exp(-st.leadT*6))*Math.exp(-st.leadT*.9);m+=(st.leadP<.25?1:-1)*env*.075;st.leadT+=dt}
+  if(st.bassT<1){st.bassP+=st.bassF*dt;st.bassP-=Math.floor(st.bassP);const tri=4*Math.abs(st.bassP-.5)-1;m+=tri*(.4+.6*Math.exp(-st.bassT*8))*Math.exp(-st.bassT*2)*.2;st.bassT+=dt}
+  if(st.kickT<.35){st.kickP+=(45+120*Math.exp(-st.kickT*30))*dt;m+=Math.sin(2*Math.PI*st.kickP)*Math.exp(-st.kickT*16)*.32;st.kickT+=dt}
+  const n=noise();
+  if(st.snareT<.3){m+=n*Math.exp(-st.snareT*20)*.1;st.snareT+=dt}
+  if(st.hatT<.08){m+=(n-st.lastN)*Math.exp(-st.hatT*90)*.03;st.hatT+=dt}
+  st.lastN=n;
+  if(st.pending){st.pre=st.pending;st.pending=0;st.idx=0;st.sT=0;st.sP=0;if(st.pre===5)st.boomT=0}
+  let fx=0,duck=1;const notes=SFX[st.pre];
+  if(st.idx<notes.length){const[mi,len]=notes[st.idx];st.sP+=fq(mi)*dt;st.sP-=Math.floor(st.sP);fx=(st.sP<DUTY[st.pre]?1:-1)*Math.exp(-st.sT*5)*.12;duck=.35;st.sT+=dt;if(st.sT>=len){st.idx++;st.sT=0}}
+  if(st.boomT<1.5){st.boomLow+=(n-st.boomLow)*.06;fx+=st.boomLow*Math.exp(-st.boomT*2.8)*1.1;duck=.2;st.boomT+=dt}
+  return Math.tanh((m*duck+fx)*1.4)/1.4}
+ let ac=null;
+ function ensure(){try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();st.sr=ac.sampleRate;
+   const node=ac.createScriptProcessor(2048,1,1);node.onaudioprocess=e=>{const o=e.outputBuffer.getChannelData(0);for(let i=0;i<o.length;i++)o[i]=next()};
+   const g=ac.createGain();g.gain.value=.7;node.connect(g);g.connect(ac.destination);Chip.node=node}
+  if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})}catch(e){}}
+ return{st,ensure,pause(){if(ac)ac.suspend().catch(()=>{})},resume(){if(ac&&!document.hidden)ac.resume().catch(()=>{})},
+  play(n){if(st.sfxOn)st.pending=n},setStreak(s){st.bpm=132+Math.min(s,10)*4}};
+})();
+const SFX={correct:1,wrong:2,streak:3,vroom:4,boom:5,blip:6,cheat:7};
+const play=n=>Chip.play(SFX[n]);
+addEventListener('pointerdown',()=>Chip.ensure(),{capture:true});
+addEventListener('keydown',()=>Chip.ensure(),{capture:true});
+
+// ---------- tweens + frame loop ----------
+const tweens=new Set();
+const E={lin:p=>p,out:p=>1-(1-p)**3,in:p=>p**3,io:p=>p<.5?4*p**3:1-(-2*p+2)**3/2,spring:p=>1-Math.exp(-6*p)*Math.cos(p*9),bouncy:p=>1-Math.exp(-5*p)*Math.cos(p*13)};
+function tween(o,props,dur,ease=E.io){for(const tw of tweens)if(tw.o===o)for(const k in props)delete tw.to[k];
+ return new Promise(res=>{const from={};for(const k in props)from[k]=o[k];const t0=performance.now();
+  const tw={o,to:{...props},step(now){const p=Math.min(1,(now-t0)/Math.max(1,dur*1000)),e=p>=1?1:ease(p);for(const k in this.to)o[k]=from[k]+(this.to[k]-from[k])*e;if(p>=1){tweens.delete(tw);res()}}};tweens.add(tw)})}
+const ticks=new Set();
+function frame(now){for(const tw of[...tweens])tw.step(now);for(const f of[...ticks])f(now);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+// ---------- pixel sprites ----------
+const BIKE=["..........HHHH..........",".........HHHHVV.........",".........HHHHVV.........","..........RRRR..........",".........RRRRRR...KK....","........RRRRRRRRKKK.....","....BBBBBRRRRBBBBB......","...BBBBBBBBBBBBBBBBB....","..KKKK..BBBBBBB..KKKK...",".KK..KK..KKKKK..KK..KK..",".K.OO.K.........K.OO.K..",".KK..KK.........KK..KK..","..KKKK...........KKKK..."];
+const MOMO=["........PPPPP...........",".......PPPPPPP.RR.......","......PPPPPPPPPRR.......","......PPSSSSSSPP........",".....PPSEWSSEWSPP.......",".....PPSEESSEESPP.......",".....PP.SSSMSS.PP.......",".....PP...SS...PP.......","....PP..CCRRCC..PP..KK..","....P..CCCRRCCC..P.KK...","........CCCCCCSSSSSDD...","...DDDDDDDDDDDDDDDDDD...","..KKKK..DDDDDDDD.KKKK...",".KK..KK..KKKKK..KK..KK..",".K.OO.K.........K.OO.K..",".KK..KK.........KK..KK..","..KKKK...........KKKK..."];
+const spriteOf=r=>r==='momo'?MOMO:BIKE;
+function riderColor(r,ch){const edgeK=T.edge===T.bg?T.text:T.edge;
+ if(r!=='momo'){switch(ch){case'H':case'B':return T.accent;case'V':return T.bg;case'R':return T.text;case'K':return edgeK;case'O':return T.soft}return null}
+ switch(ch){case'P':return 0xFF7EB6;case'R':return 0xE8323C;case'S':return 0xFFD9C2;case'E':return 0x2B1B3D;case'W':return 0xFFFFFF;case'M':return 0xE0507A;case'C':return 0x3A4BB0;case'D':return T.accent;case'K':return edgeK;case'O':return T.soft}return null}
+function drawSprite(ctx,rows,x,y,px,col){for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){const v=col(rows[r][c]);if(v==null)continue;ctx.fillStyle=typeof v==='number'?hx(v):v;ctx.fillRect(x+c*px,y+r*px,px+.5,px+.5)}}
+const bikes=new Set();
+function PixelBike(px,rider='biker'){const rows=spriteOf(rider),w=rows[0].length*px,h=(rows.length+1)*px,dpr=Math.min(3,devicePixelRatio||1);
+ const c=document.createElement('canvas');c.className='bike';c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';c.setAttribute('aria-hidden','true');
+ const ctx=c.getContext('2d');const b={c,moving:true,last:-1,draw(force){const hop=this.moving&&(Math.floor(performance.now()/1000*18)%2===0)?1:0;if(!force&&hop===this.last)return;this.last=hop;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);drawSprite(ctx,rows,0,px-hop*px,px,ch=>riderColor(rider,ch))}};
+ bikes.add(b);b.draw(true);return b}
+function redrawBikes(){for(const b of bikes){if(!b.c.isConnected){bikes.delete(b);continue}b.draw(true)}}
+ticks.add(()=>{for(const b of bikes){if(!b.c.isConnected){bikes.delete(b);continue}b.draw()}});
+
+// speech bubble that types itself out
+function bubble(host,text,size,onTyped){if(host._tm)clearInterval(host._tm);
+ host.innerHTML=`<div class="bubw"><div class="bub" style="font-size:${size}px"><span class="gh">${esc(text)}</span><span class="vi"></span></div><div class="tail"></div></div>`;
+ const vi=host.querySelector('.vi'),chars=[...text];let i=0;
+ host._tm=setInterval(()=>{i++;vi.textContent=chars.slice(0,i).join('');if(i>=chars.length){clearInterval(host._tm);host._tm=null;onTyped&&onTyped()}},35)}
+function clearBubble(host){if(host._tm)clearInterval(host._tm);host._tm=null;host.innerHTML=''}
+const nm=s=>s.replaceAll('{name}',playerName||'Pal');
+
+// ---------- quiz (port of Quiz.swift) ----------
+const QB=QUOTES.map(([text,speaker,game],id)=>({id,text,speaker,game}));
+const GENERIC=new Set(["Battle text","Wall scrawl","Message","Death screen","Player message","Button prompt","Loading screen","Intro","Ending screen","Victory screen","Tagline","Save point","Mirror","The Creed","Every class","Guard","Narrator","Announcer","Adviser","Error","Mechanic","Dunmer townsfolk","Orcs of the Horde","The Horde","Peon","Old Man","Old Woman","Kingdom Hearts","Persona","YoRHa","The Fireflies"]);
+const STOP=new Set(["that","this","with","your","have","from","what","when","there","their","they","them","then","than","will","would","just","into","about","because","make","more","some","only","even","been","were","here","must","need","unless","that's","it's","don't"]);
+function blankable(text){const f=[];const re=/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;let m;
+ while((m=re.exec(text))){const w=m[0];if([...w].length>=4&&/^\p{L}+$/u.test(w)&&!STOP.has(w.toLowerCase()))f.push({i:m.index,w})}
+ return f.filter(it=>f.filter(o=>o.w.toLowerCase()===it.w.toLowerCase()).length===1)}
+const SPEAKERS=[...new Set(QB.map(q=>q.speaker))].filter(s=>!GENERIC.has(s)).sort();
+const GAMES=[...new Set(QB.map(q=>q.game))].sort();
+const WORDPOOL=[...new Set(QB.flatMap(q=>blankable(q.text).map(b=>b.w.toLowerCase())))].sort();
+function series(g){const parts=g.toLowerCase().replaceAll(':','').split(' ').filter(Boolean);if(!parts.length)return g;if(parts[0].length>=4||parts.length===1)return parts[0];return parts.slice(0,2).join(' ')}
+const TITLES={character:'Who said it?',game:'Which game is it from?',word:'Fill in the missing word'};
+function build(q){const kinds=['game'];if(!GENERIC.has(q.speaker))kinds.push('character');const words=blankable(q.text);if(words.length)kinds.push('word');
+ const kind=rnd(kinds);
+ if(kind==='character'){const same=SPEAKERS.filter(s=>s!==q.speaker&&QB.some(o=>o.speaker===s&&o.game===q.game));const picks=shuffle(same).slice(0,1);
+  const others=shuffle(SPEAKERS.filter(s=>s!==q.speaker&&!picks.includes(s)));picks.push(...others.slice(0,3-picks.length));
+  return{quote:q,kind,shown:q.text,choices:shuffle([...picks,q.speaker]),answer:q.speaker}}
+ if(kind==='game'){const key=series(q.game);const others=shuffle(GAMES.filter(g=>g!==q.game&&series(g)!==key));return{quote:q,kind,shown:q.text,choices:shuffle([...others.slice(0,3),q.game]),answer:q.game}}
+ const pick=rnd(words);const shown=q.text.slice(0,pick.i)+'_____'+q.text.slice(pick.i+pick.w.length);const ans=pick.w.toLowerCase();
+ let others=shuffle(WORDPOOL.filter(w=>w!==ans&&Math.abs([...w].length-[...ans].length)<=2));if(others.length<3)others=shuffle(WORDPOOL.filter(w=>w!==ans));
+ const caps=pick.w===pick.w.toUpperCase();const style=w=>caps?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1);
+ return{quote:q,kind,shown,choices:shuffle([...others.slice(0,3),ans].map(style)),answer:style(ans)}}
+
+const TIME_LIMIT=5,PENALTY=5,TIME_UP='⏱ time up';
+const modeTitle=m=>m.kind==='laid'?'Laid back':m.kind==='timed'?'Timed':`Speed run ${m.n}`+(m.instant?' · no misses':'');
+const bestKey=m=>m.kind==='laid'?'best':m.kind==='timed'?'best.timed':'best.speedrun';
+const missEnds=m=>m.kind==='timed'||(m.kind==='speed'&&m.instant);
+const recordKey=(n,i)=>`speedrun.${n}`+(i?'.nomiss':'');
+const bestTime=(n,i)=>S.get(recordKey(n,i),0);
+const Z={mode:null,q:null,selected:null,answeredAt:0,deadline:0,score:0,answered:0,streak:0,best:0,lifeC:S.get('lifetimeCorrect',0),lifeA:S.get('lifetimeAnswered',0),outcome:null,finalTime:0,newRecord:false,runStart:0,queue:[],timer:0};
+const now=()=>performance.now()/1000;
+const isAnswered=()=>Z.selected!=null,wasCorrect=()=>Z.selected===Z.q.answer,timedOut=()=>Z.selected===TIME_UP,misses=()=>Z.answered-Z.score,runLength=()=>Z.mode&&Z.mode.kind==='speed'?Z.mode.n:null;
+const penalty=()=>Z.mode&&Z.mode.kind==='speed'&&!Z.mode.instant?misses()*PENALTY:0;
+const elapsed=()=>Z.outcome?Z.finalTime:now()-Z.runStart+penalty();
+function start(mode){clearTimeout(Z.timer);Object.assign(Z,{mode,score:0,answered:0,streak:0,selected:null,answeredAt:0,outcome:null,newRecord:false,finalTime:0,best:S.get(bestKey(mode),0)});
+ const deck=shuffle(QB.map(q=>q.id));Z.queue=mode.kind==='speed'?deck.slice(0,mode.n):deck;Z.q=build(QB[Z.queue[0]]);Z.runStart=now();armTimer();Chip.setStreak(0);showGame()}
+function quit(){clearTimeout(Z.timer);Z.deadline=0;Z.outcome=null;Z.newRecord=false;Z.mode=null;hideOverlays();showMenu()}
+function choose(c){if(Z.selected!=null||!Z.mode||Z.outcome)return;clearTimeout(Z.timer);Z.selected=c;Z.answeredAt=now();Z.answered++;Z.lifeA++;
+ if(c===Z.q.answer){Z.score++;Z.streak++;Z.lifeC++;if(Z.streak>Z.best)Z.best=Z.streak;buzz(15)}
+ else{Z.streak=0;buzz([30,60,30]);if(missEnds(Z.mode)){const n=Z.answered;setTimeout(()=>{if(Z.answered===n&&!Z.outcome&&Z.mode)end('failed')},1300)}}
+ S.set(bestKey(Z.mode),Z.best);S.set('lifetimeCorrect',Z.lifeC);S.set('lifetimeAnswered',Z.lifeA);renderAnswer();react()}
+function next(){if(!Z.mode||Z.outcome)return;if(Z.answered>=Z.queue.length){end(runLength()!=null?'complete':'conquered');return}
+ Z.q=build(QB[Z.queue[Z.answered]]);Z.selected=null;Z.answeredAt=0;armTimer();renderQuestion()}
+function end(r){clearTimeout(Z.timer);Z.deadline=0;Z.finalTime=now()-Z.runStart+penalty();
+ if(r==='complete'&&Z.mode.kind==='speed'){const prev=bestTime(Z.mode.n,Z.mode.instant);if(!prev||Z.finalTime<prev){Z.newRecord=true;S.set(recordKey(Z.mode.n,Z.mode.instant),Z.finalTime)}}
+ Z.outcome=r;onOutcome()}
+function armTimer(){clearTimeout(Z.timer);if(!Z.mode||Z.mode.kind!=='timed'){Z.deadline=0;return}Z.deadline=now()+TIME_LIMIT;Z.timer=setTimeout(()=>{if(Z.selected==null)choose(TIME_UP)},TIME_LIMIT*1000)}
+function resetStats(){Z.best=0;Z.lifeC=0;Z.lifeA=0;['best','best.timed','best.speedrun','lifetimeCorrect','lifetimeAnswered'].forEach(S.del);for(const n of[50,100,200]){S.del(recordKey(n,false));S.del(recordKey(n,true))}renderMenuStats()}
+const clock=s=>{const m=Math.floor(s/60),sec=Math.floor(s)%60,t=Math.floor(s*10)%10;return`${m}:${String(sec).padStart(2,'0')}.${t}`};
+
+// ---------- screens ----------
+function setScale(){const s=Math.max(1,Math.min(innerWidth/440,innerHeight/780,1.8));document.documentElement.style.setProperty('--s',s);
+ $('game').classList.toggle('compact',innerHeight/s<760);if(!$('game').hidden)fitQuote()}
+addEventListener('resize',setScale);
+function hideOverlays(){$('results').hidden=true;$('results').innerHTML='';$('conq').hidden=true}
+function showMenu(){$('game').hidden=true;$('welcome').hidden=true;$('menu').hidden=false;$('wb').textContent=`Welcome back, ${playerName}!`;renderMenuStats();MB.start()}
+function showGame(){MB.stop();hideOverlays();$('menu').hidden=true;$('game').hidden=false;$('gMode').textContent=modeTitle(Z.mode);$('tbar').hidden=Z.mode.kind!=='timed';setScale();renderQuestion()}
+
+// menu
+function renderMenuStats(){const b=S.get('best',0),bt=S.get('best.timed',0);$('bLaid').textContent=b?'Best '+b:'';$('bTimed').textContent=bt?'Best '+bt:'';
+ $('segP').setAttribute('aria-pressed',!instantFail);$('segI').setAttribute('aria-pressed',instantFail);
+ $('runs').innerHTML=[50,100,200].map(n=>{const t=bestTime(n,instantFail);return`<div><button class="btn acc" data-n="${n}" aria-label="Speed run, ${n} quotes">${n}</button><small>${t>0?clock(t):'--:--'}</small></div>`}).join('')}
+document.querySelectorAll('.mrow[data-mode]').forEach(b=>b.onclick=()=>{play('blip');start({kind:b.dataset.mode})});
+$('runs').onclick=e=>{const b=e.target.closest('[data-n]');if(b){play('blip');start({kind:'speed',n:+b.dataset.n,instant:instantFail})}};
+$('segP').onclick=()=>{instantFail=false;S.set('instantFail',false);renderMenuStats()};
+$('segI').onclick=()=>{instantFail=true;S.set('instantFail',true);renderMenuStats()};
+
+// game
+const CHEERS=["Nice!","Great!","Cool!","Nailed it!","Sweet!","Boom!","Yep!","Correct-o!","Heck yeah!","Ding!","Smooth!","Big brain!"],OOFS=["Oof.","Nope.","So close.","Next time."];
+function stat(l,v,id){return`<div class="stat"><small>${l}</small><b${id?` id="${id}"`:''}>${esc(v)}</b></div>`}
+function renderStats(){const n=runLength();let h='';
+ if(n!=null){h=stat('QUOTE',`${Math.min(Z.answered+1,n)}/${n}`)+stat('TIME',clock(elapsed()),'gClock')+(Z.mode.instant?'':stat('MISSES',misses()))}
+ else if(Z.mode.kind==='timed')h=stat('CORRECT',Z.score)+stat('BEST',Z.best);
+ else h=stat('SCORE',`${Z.score}/${Z.answered}`)+stat('STREAK',Z.streak)+stat('BEST',Z.best);
+ $('gStats').innerHTML=h}
+function renderQuestion(){const q=Z.q,card=$('card');card.classList.remove('in');void card.offsetWidth;card.classList.add('in');
+ $('choices').innerHTML=q.choices.map((c,i)=>`<button class="btn ch" data-i="${i}"><span>${esc(c)}</span><i></i></button>`).join('');
+ renderAnswer()}
+function renderAnswer(){const q=Z.q,ans=isAnswered();
+ $('plate').textContent=q.kind==='character'&&!ans?'???':q.quote.speaker;
+ const txt=ans?q.quote.text:q.shown;$('qt').textContent=`“${txt}”`;$('qt').dataset.len=[...txt].length;
+ $('from').textContent=q.kind==='game'&&!ans?'from ???':'from '+q.quote.game;
+ $('prompt').textContent=timedOut()?"Time's up!":TITLES[q.kind];$('prompt').classList.toggle('bad',timedOut());
+ [...$('choices').children].forEach(b=>{const c=q.choices[+b.dataset.i];b.disabled=ans;b.className='btn ch';b.lastChild.textContent='';
+  if(ans){if(c===q.answer){b.classList.add('good');b.lastChild.textContent='✓'}else if(c===Z.selected){b.classList.add('bad');b.lastChild.textContent='✕'}else b.classList.add('dim')}});
+ const nb=$('next');if(runLength()!=null)nb.hidden=true;else{nb.hidden=false;const show=ans&&!(Z.mode.kind==='timed'&&!wasCorrect());nb.classList.toggle('off',!show);nb.disabled=!show;
+  const seed=Z.answered*7+q.quote.id;nb.innerHTML=`${esc((wasCorrect()?CHEERS[seed%CHEERS.length]:OOFS[seed%OOFS.length])+' Next quote')} <span aria-hidden="true">▶</span>`}
+ renderStats();fitQuote()}
+function fitQuote(){const el=$('qt');if(!el.isConnected)return;const compact=$('game').classList.contains('compact');let size=+el.dataset.len>70?(compact?20:22):(compact?24:27);
+ el.style.fontSize=size+'px';const min=size*.5;while(el.scrollHeight>el.clientHeight+1&&size>min){size-=1;el.style.fontSize=size+'px'}}
+$('choices').onclick=e=>{const b=e.target.closest('.ch');if(b&&!b.disabled)choose(Z.q.choices[+b.dataset.i])};
+$('next').onclick=()=>{if(!$('next').disabled)next()};
+addEventListener('keydown',e=>{if($('game').hidden||!$('results').hidden||!$('pop').hidden||!$('sheet').hidden||!$('confirm').hidden||!$('conq').hidden)return;
+ if(/^[1-4]$/.test(e.key)&&!isAnswered()){choose(Z.q.choices[+e.key-1]);e.preventDefault()}
+ else if((e.key==='Enter'||e.key===' ')&&isAnswered()&&!$('next').disabled&&!$('next').hidden){next();e.preventDefault()}});
+ticks.add(()=>{if($('game').hidden||!Z.mode)return;
+ if(runLength()!=null){const c=$('gClock');if(c)c.textContent=clock(elapsed())}
+ if(Z.mode.kind==='timed'&&Z.deadline){const left=Math.max(0,Z.deadline-(Z.answeredAt||now()));$('tfill').style.width=(left/TIME_LIMIT*100)+'%';$('tnum').textContent=left.toFixed(1);$('tbar').classList.toggle('low',left<2)}});
+
+function react(){if(!isAnswered())return;
+ if(wasCorrect()){if(Z.streak%10===0){play('boom');celebrate10()}else if(Z.streak%5===0){play('vroom');celebrate5()}else play('correct')}else play('wrong');
+ Chip.setStreak(Z.streak);
+ const ending=!wasCorrect()&&missEnds(Z.mode);
+ if(runLength()!=null&&!ending){const n=Z.answered;setTimeout(()=>{if(Z.answered===n&&isAnswered()&&!Z.outcome&&Z.mode)next()},wasCorrect()?450:1200)}}
+function onOutcome(){renderStats();
+ if(Z.outcome==='complete'){play('streak');if(Z.newRecord)celebrate10()}
+ if(Z.outcome==='conquered'){play('boom');celebrate10();$('cqScore').textContent=`${Z.score} of ${Z.queue.length} correct`;$('conq').hidden=false;setTimeout(()=>{if(Z.outcome==='conquered')quit()},10000)}
+ else showResults()}
+$('cqBack').onclick=quit;
+
+// ---------- results (with the biker's verdict) ----------
+const TIERS=[["Yikes…","Wow… You weren’t trying that time, were you?","Did you… blink?","That was a warm-up, right? Right?","I’ve seen traffic cones do better, {name}."],["You’ll get ’em next time, Champ.","Oof. Shake it off, {name}.","Rough start. It happens to the best of us.","Hey, at least you showed up."],["Not bad! Not great. But not bad.","Getting warmer, Pal.","Respectable. Mostly.","You’re finding your groove, {name}."],["Hey, that’s a solid run, {name}!","Now we’re cooking. Go again?","Look at you go! Well… went.","That’s a real score, Champ."],["Wow! You’re actually pretty close! Keep it going, Bud.","That was a good run, Champ. Seriously.","Okay, I’m impressed, {name}."],["Oh, come ON! You almost had it, {name}!","So close I could taste it. Go again!","That one hurt to watch. You’re right there, Bud."]];
+const FLAWLESS=["Not a single miss. Okay, show-off.","Flawless. Are you even human, {name}?","Perfect run. I need to sit down."],RECORD=["New record! Okay, show-off.","Fastest I’ve ever seen, {name}. Don’t let it go to your head.","A new record?! Somebody call the newspapers."],SMOOTH=["Smooth riding, Champ.","That’s how it’s done, Bud.","Clean run, {name}. Real clean."],BUMPY=["Crossed the finish line! A few bumps, but hey.","Not bad at all, Pal. Shave off a few misses next time."],WOBBLY=["You finished! …Eventually.","Made it! Kinda wobbly, though, Pal.","A finish is a finish, {name}. I guess."];
+const tierP=p=>p<.05?0:p<.25?1:p<.5?2:p<.75?3:p<.9?4:5,tierC=c=>c<3?0:c<10?1:c<25?2:c<50?3:c<100?4:5;
+function showResults(){const failed=Z.outcome==='failed',n=runLength(),r=$('results');
+ const head=failed?(n==null?'GAME OVER':'RUN FAILED'):(Z.newRecord?'NEW RECORD!':'RUN COMPLETE');let body='';
+ if(n!=null){body=`<div class="huge">${clock(Z.finalTime)}</div>`+(failed?`<div>Out on quote ${Z.answered} of ${n}</div>`:`<div>${Z.score} of ${n} correct</div>`+(misses()>0?`<div class="sm">${misses()} misses, +${misses()*PENALTY} seconds</div>`:''));
+  const bt=bestTime(n,Z.mode.instant);if(!Z.newRecord&&bt>0)body+=`<div class="sm">Best: ${clock(bt)}</div>`}
+ else body=`<div class="huge x">${Z.score}</div><div>${Z.score===1?'correct answer':'correct answers'}</div><div class="sm">${timedOut()?'The clock got you.':'That last one got you.'}</div><div class="sm">Best: ${Z.best}</div>`;
+ r.innerHTML=`<div class="rb"><div class="say" id="rSay"></div><div id="rBike" style="overflow:visible"></div><div class="card2"><div class="hl${failed?' bad':''}">${head}</div>${body}<div class="two"><button class="btn acc" id="rAgain">${failed?'Try again':'Run it back'}</button><button class="btn chc" id="rModes">Modes</button></div></div></div>`;
+ r.hidden=false;$('rAgain').onclick=()=>{play('blip');start(Z.mode)};$('rModes').onclick=()=>{play('blip');quit()};
+ const bk=PixelBike(5);const o={x:-700};$('rBike').appendChild(bk.c);bk.c.style.transform='translateX(-700px)';
+ let pick;if(Z.outcome==='complete'&&n!=null){const acc=Z.score/Math.max(1,n);pick=rnd(acc>=1?FLAWLESS:Z.newRecord?RECORD:acc>=.9?SMOOTH:acc>=.7?BUMPY:WOBBLY)}
+ else if(n!=null)pick=rnd(TIERS[tierP(Z.score/Math.max(1,n))]);else pick=rnd(TIERS[tierC(Z.score)]);
+ play('vroom');const f=()=>{bk.c.style.transform=`translateX(${o.x}px)`};ticks.add(f);
+ tween(o,{x:0},1,E.out).then(()=>{ticks.delete(f);f()});
+ setTimeout(()=>{if(!r.hidden&&$('rSay')){bk.moving=false;bubble($('rSay'),nm(pick),18)}},1050)}
+
+// ---------- celebrations (port of Celebrations.swift) ----------
+const fx=$('fx'),fctx=fx.getContext('2d');let effects=[];
+function sizeFx(){const d=Math.min(2,devicePixelRatio||1);fx.width=innerWidth*d;fx.height=innerHeight*d;fctx.setTransform(d,0,0,d,0,0)}
+sizeFx();addEventListener('resize',sizeFx);
+const BIKE_DUR=2.1,BOOM_DUR=2.4;
+function celebrate5(){effects=effects.filter(e=>e.type!=='bike'||e.lane!=null);effects.push({type:'bike',t0:now(),delay:0,lane:null,label:'5 IN A ROW!'})}
+function celebrate10(){effects=effects.filter(e=>e.type!=='bike'||e.lane!=null);effects.push({type:'boom',t0:now(),bits:Array.from({length:110},()=>({a:Math.random()*Math.PI*2,s:.35+Math.random()*.65,z:6+Math.random()*10,c:Math.random()*4|0}))});
+ const sh=$('shake');[16,-14,12,-10,8,-6,3,0].forEach((v,i)=>setTimeout(()=>{sh.style.transform=`translateX(${v}px)`},i*45))}
+function parade(){for(let i=0;i<5;i++)effects.push({type:'bike',t0:now(),delay:i*.3,lane:i,label:i===2?'BIKE PARADE!':null})}
+function drawBikeFx(e,W,H,t){const el=t-e.t0-e.delay,p=el/BIKE_DUR;if(p<=0||p>=1.05)return p<1.05;
+ const px=Math.max(6,Math.min(10,W/45)),w=BIKE[0].length*px,h=BIKE.length*px,x=-w-60+(W+w+120)*p,hop=Math.floor(p*36)%2===0?0:-px,base=e.lane==null?.5:.2+.14*e.lane,y=H*base+hop;
+ const env=Math.max(0,Math.min(1,p/.1,(1-p)/.12));const c=fctx;
+ if(e.lane==null){c.fillStyle=`rgba(0,0,0,${.55*env})`;c.fillRect(0,0,W,H)}
+ const bandTop=y-px*(e.label==null?2:8),bandH=y+h+px*2-bandTop;c.fillStyle=`rgba(0,0,0,${.85*env})`;c.fillRect(0,bandTop,W,bandH);
+ const ck=px*1.5;c.globalAlpha=env;for(const ey of[bandTop-ck,bandTop+bandH]){let i=0,cx=-((el*400)%(ck*2));while(cx<W){c.fillStyle=i%2===0?hx(T.accent):'#fff';c.fillRect(cx,ey,ck,ck);cx+=ck;i++}}c.globalAlpha=1;
+ c.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<5;i++){const len=px*(10-i);c.fillRect(x-len-px*(2+i*2),y+px*(1+i*2),len,px*.5)}
+ for(let i=0;i<7;i++){c.globalAlpha=Math.max(0,1-i*.14);c.fillStyle=hx(T.soft);const s=px*(1.6-i*.12);c.fillRect(x-i*px*3.2,y+h-px*(i%2===0?2:3),s,s)}c.globalAlpha=1;
+ const o=px*.5;c.fillStyle='#fff';for(let r=0;r<BIKE.length;r++)for(let k=0;k<BIKE[r].length;k++)if(BIKE[r][k]!=='.')c.fillRect(x+k*px-o,y+r*px-o,px+o*2,px+o*2);
+ drawSprite(c,BIKE,x,y,px,ch=>{switch(ch){case'H':case'B':return T.accent;case'V':return'#000';case'R':return T.text===0xFFFFFF?T.frame:T.text;case'K':return'#1f1f1f';case'O':return'#999'}return null});
+ if(e.label){c.font=fontCSS(px*2.8,800);const tw=c.measureText(e.label).width,th=px*2.8,cx=x+w/2,cy=y-px*4.5;const bx=cx-tw/2-px,by=cy-th/2-px*.4,bw=tw+px*2,bh=th+px*.8;
+  c.fillStyle='#000';c.fillRect(bx+px*.5,by+px*.5,bw,bh);c.fillStyle=hx(T.accent);c.fillRect(bx,by,bw,bh);c.strokeStyle='#fff';c.lineWidth=Math.max(2,px*.35);c.strokeRect(bx,by,bw,bh);
+  c.fillStyle=hx(T.onAccent);c.textAlign='center';c.textBaseline='middle';c.fillText(e.label,cx,cy+1)}
+ return true}
+function drawBoom(e,W,H,t){const el=t-e.t0;if(el>BOOM_DUR)return false;const c=fctx,acc=hx(T.accent),cols=[acc,hx(T.good),'#fff','#ffd60a'];const out=el<1.8?1:Math.max(0,1-(el-1.8)/.6);
+ c.fillStyle=`rgba(0,0,0,${.7*Math.min(1,el/.08)*out})`;c.fillRect(0,0,W,H);
+ const cx=W/2,cy=H*.42,big=Math.max(W,H);
+ for(let i=0;i<18;i++){const a0=el*.6+i*2*Math.PI/18,a1=a0+Math.PI/18;c.globalAlpha=.35*out*Math.min(1,el/.15);c.fillStyle=i%2===0?acc:'#fff';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a0)*big,cy+Math.sin(a0)*big);c.lineTo(cx+Math.cos(a1)*big,cy+Math.sin(a1)*big);c.closePath();c.fill()}
+ [0,.18].forEach((lag,k)=>{const te=Math.max(0,el-lag),r=te*big*1.2;c.globalAlpha=Math.max(0,.95-te*1.6);c.strokeStyle=k===0?'#fff':acc;c.lineWidth=k===0?14:8;c.beginPath();c.arc(cx,cy,Math.max(.1,r),0,Math.PI*2);c.stroke()});
+ const fade=Math.max(0,1-el/1.9);c.globalAlpha=fade;for(const b of e.bits){const tr=b.s*750*(1-Math.exp(-el*3)),x=cx+Math.cos(b.a)*tr,y=cy+Math.sin(b.a)*tr+260*el*el;c.fillStyle='#000';c.fillRect(x-2,y-2,b.z+4,b.z+4);c.fillStyle=cols[b.c];c.fillRect(x,y,b.z,b.z)}
+ c.globalAlpha=Math.max(0,.95-el*4);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ const sc=el<.18?.2+el/.18*1.15:Math.max(1,1.35-(el-.18)*1.5);c.globalAlpha=out;c.save();c.translate(cx,cy-40);c.rotate(-6*Math.PI/180);c.scale(sc,sc);
+ let size=Math.min(96,W/4.2);c.font=fontCSS(size,900);c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+ c.fillStyle='#000';c.fillText('NICE!',9,9);c.strokeStyle='#000';c.lineWidth=12;c.strokeText('NICE!',0,0);c.strokeStyle='#fff';c.lineWidth=5;c.strokeText('NICE!',0,0);c.fillStyle=acc;c.fillText('NICE!',0,0);
+ if(el>.35){c.font=fontCSS(22,800);const tw=c.measureText('10 IN A ROW!').width,bw=tw+32,bh=38,by=size*.5+10;c.fillStyle='#000';c.fillRect(-bw/2+5,by+5,bw,bh);c.fillStyle=acc;c.fillRect(-bw/2,by,bw,bh);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(-bw/2,by,bw,bh);c.fillStyle=hx(T.onAccent);c.fillText('10 IN A ROW!',0,by+bh/2+1)}
+ c.restore();c.globalAlpha=1;return true}
+ticks.add(()=>{if(!effects.length&&!fx._dirty)return;const W=innerWidth,H=innerHeight,t=now();fctx.clearRect(0,0,W,H);fx._dirty=effects.length>0;
+ effects=effects.filter(e=>e.type==='boom'?drawBoom(e,W,H,t):drawBikeFx(e,W,H,t))});
+
+// ---------- the menu biker (port of MenuBiker.swift) ----------
+const GREET=["Oh hey, {name}.","{name}! You came back!","Sup, {name}.","Welcome back, Champ."];
+const CHAT=["I named my bike Gary.","My helmet is load-bearing.","I’ve never once used the brakes.","Gas is expensive. I run on vibes.","Gary needs an oil change. Don’t tell him.","Two wheels, zero regrets.","This bike has a top speed of “yes.”","I tried a unicycle once. Never again.","Gary and I are on a break. Kidding. I love Gary.","Honk honk. I don’t have a horn, I just say it.","Do you think fish know they’re wet?","If you blink fast enough, is it a nap?","Is a hot dog a sandwich? Asking for Gary.","Why is it called a building if it’s already built?","Do clouds ever get tired of floating?","What if pixels have feelings? Be gentle.","Ever notice I never take my helmet off?","Quote. Quote. Quote. Weird word.","Press Start to continue. Wait, wrong game.","The cake was delicious, actually.","Is it “gif” or “jif”? Don’t answer that.","Psst. Try the controller icon.","I hear there’s a code that spells something BAD.","If you get ten in a row, stuff explodes. Not my fault.","I’m technically a mascot. Pay me.","Dracula owes me twenty bucks.","Speed run tip: answer faster. You’re welcome.","Timed mode makes me sweat. And I’m pixels.","Laid back mode is my favorite. Like me.","There are 200 quotes. I’ve memorized four.","I wrote half of these quotes. Not really.","Fun fact: I am made entirely of squares.","I’m not lost. I’m exploring.","I’ve been parked here for days.","I can’t read. I just like the pictures.","Ugh. Bananas.","Cones. Why is it always cones?","Somebody keeps spilling oil on my road.","I had a dream I was a 3D model. Terrifying.","My mom says I’m the coolest biker on this screen.","I’m saving up for a second helmet. For my helmet.","Tried to do my taxes. Rode away instead.","Breakfast of champions: a granola bar and a wheelie.","I don’t have a license. I have confidence.","Anyway, how’s your day going, {name}?","Tap me. I dare you.","{name}, have you been practicing?","You look like a speed run person, {name}.","Pick a mode already, I’m getting old here.","Don’t mind me. Just vibing.","You ever think about just… playing the game, {name}?","I believe in you, {name}. Mostly.","Go on. I’ll watch the menu.","Hey {name}, nice thumbs.","I’d play Timed mode, but I’m scared.","Bet you can’t get 10 in a row. Prove me wrong.","Whatever you pick, I’ll be here. Literally. I can’t leave.","I just did a lap around the menu. You didn’t notice.","Do NOT press Laid back. Unless you want to. Then do.","My helmet has a helmet.","Fun fact: I have never once used the brakes.","{name}! {name}! {name}! Okay that’s it.","This bike runs on vibes and premium unleaded.","I’m not lost. The road is.","Wanna see me do a sick trick? Too bad. Okay fine, maybe.","If I had a coin for every lap, I’d have a lot of coins.","I’m legally required to say: wear a helmet.","Speed run 200. Do it. Coward.","Hey. Hey. Hey {name}. Hi.","I can do a backflip. Can you, {name}? Didn’t think so.","Somewhere, a banana peel is waiting for me.","Who parked these menu buttons here?","Brrrrrrm. That was me. I said it.","My kickstand is emotionally unavailable.","Pretty sure I just saw a cheat code go by.","Ten in a row and things get LOUD, {name}.","I go left. I go right. I’m basically a philosopher.","Don’t look at the gas gauge. We don’t talk about the gas gauge.","Zoom zoom. That’s the whole thought.","Tap me for a trick, I’m bored out of my gourd.","Rubber side down, {name}. Always."];
+const TRICKS=['wheelie','stoppie','jump','bunnyHops','backflip','doubleFlip','burnout','doughnut','rideOff'];
+const TSTART={wheelie:["Wheelie time!","Look, no front wheel!","Up she goes!"],stoppie:["Front brake, don’t fail me now!","Stoppie!","Nose dive!"],jump:["Hup!","Catch some air!","Ramp? What ramp?"],bunnyHops:["Hop hop hop!","Boing!","I’m a bunny now."],backflip:["Watch this!","Hold my helmet."],doubleFlip:["DOUBLE BACKFLIP!","Never tried this before!","Pray for me."],burnout:["BURNOUT!","Smell that rubber!","Brrrrrrrrrm!"],doughnut:["Doughnuts!","Round and round!","Wheee!"],rideOff:["Brb.","One sec, forgot my keys.","Gotta go fast!"]};
+const TFIN={rideOff:["Okay, I’m back.","Found ’em.","Miss me?","Lapped the whole phone."],doubleFlip:["I’M ALIVE!","Okay that was terrifying.","Somebody clip that!"],burnout:["*cough* Worth it.","Sorry about the smoke.","Tires are overrated."],doughnut:["I’m so dizzy.","Which way is the menu?","Now I want a real doughnut."],_:["Nailed it.","Did you see that?","Don’t tell my mom.","10/10, no notes.","Too easy."]};
+const M_GREET=["{name}-senpai! You’re back!","Yaaay, {name} is here!","Ohayo, {name}! Ready to play?","Hi hi, {name}! I kept your seat warm!"];
+const M_CHAT=["This scooter goes 30. Downhill. With a tailwind.","I named my scooter Mochi. Say hi to Mochi.","Helmet? My hair IS the helmet.","Beep beep! That’s scooter for “hello.”","Mochi needs a wash. Don’t look at Mochi.","I can do every trick the biker can. Backwards. In a skirt.","Vroom! ...That’s what the big bikes say, right?","Is this my anime opening? It feels like my anime opening.","If I trip, pretend it was on purpose, okay?","Every great story starts on a main menu.","Somewhere, dramatic music is playing for me.","Today’s fortune: you’ll get 10 in a row. Probably.","I practiced this pose for three whole minutes.","I’ve beaten every game. Twice. Okay, some of them.","Speed run 200? That’s my warm-up.","My main is “whoever’s winning.”","Timed mode is my favorite. I love panic!","Bet I know more quotes than you, {name}!","I only rage quit sometimes. Like, twice a day.","Fun fact: I can name every quote in here. Don’t test me.","Laid back mode is for snack breaks. Respect.","Where’d the biker go? Don’t worry about it.","The biker taught me everything. Then I got better.","Biker guy says hi. I made that up.","I’m keeping the menu warm while he’s on break.","{name}! Pick a mode, pick a mode, pick a mode!","You can do it, {name}! Fighting!","Tap me! I have tricks too, you know!","{name}, did you eat today? Gamers need snacks.","Don’t stare, I’ll get shy. ...Okay, stare a little.","Hehe. Hi again, {name}.","If you get a NICE! I’ll do a happy dance.","I believe in you, {name}! Like, 87 percent.","Are you gonna play or just watch me be cute?","Psst. The cheat codes are the real game.","I’m not saying you’re my favorite player. But you are.","{name}, you have main character energy today.","One more round? One more round!","Okay okay okay. I’m calm. I’m so calm.","Who needs a tutorial? Just vibe it out!"];
+const M_START={wheelie:["Wheelie! Up, Mochi!","Hold on, Mochi!"],stoppie:["Emergency brake!","Nose first!"],jump:["Jump!","Hyaa!"],bunnyHops:["Hop hop hop!","Bouncy mode!"],backflip:["Watch me, {name}!","Super special flip!"],doubleFlip:["ULTIMATE MOVE!","Double flip no jutsu!","Don’t blink!"],burnout:["Mochi, MAXIMUM POWER!","Spin those wheels!"],doughnut:["Spinny spin!","Wheee!"],rideOff:["Be right back!","Snack run!"]};
+const M_FIN={rideOff:["Back! I got snacks!","Did you miss me? You missed me.","Ta-da! I’m back!"],doubleFlip:["I’m okay! Mostly!","Was that cool? Say it was cool!","My hair is SO messed up."],burnout:["Oops. Sorry, Mochi.","Smells like victory. And tires."],doughnut:["The room is spinning...","Which way is up?","Again! Again!"],_:["Nailed it! Peace sign!","Did you see? Did you SEE?","Perfect score!","Ehehe, too easy."]};
+const MB=(()=>{let gen=0,el=null,bike=null,st,say,dust,dctx,typed=true,readyAt=0,busy=false,deck=[],rolling=false,smoke=false,lineOn=false;
+ const momo=()=>menuRider==='momo';
+ const alive=g=>g===gen&&el&&el.isConnected&&!$('menu').hidden;
+ const w=async(s,g)=>{await sleep(s);return alive(g)};
+ function sayLine(t){typed=false;readyAt=Infinity;lineOn=true;bubble(say,nm(t),13,()=>{typed=true;readyAt=performance.now()/1000+1.8+[...t].length*.03})}
+ function nextLine(){if(!deck.length)deck=shuffle(momo()?M_CHAT:CHAT);return deck.pop()}
+ async function waitRead(g){const give=now()+15;while(alive(g)&&now()<give){if(!lineOn||(typed&&now()>=readyAt))return true;await sleep(.1)}return alive(g)}
+ async function waitTyped(g,mx){const give=now()+mx;while(alive(g)&&!typed&&now()<give)await sleep(.1)}
+ async function talk(g){if(!await w(.8,g))return;sayLine(rnd(momo()?M_GREET:GREET));
+  while(alive(g)){await waitRead(g);if(!alive(g))return;if(busy){await sleep(.3);continue}
+   if(Math.random()<1/3){clearBubble(say);lineOn=false;if(!await w(1.2+Math.random()*1.3,g))return;if(busy)continue}
+   sayLine(nextLine())}}
+ async function cruise(to,g){const d=Math.abs(to-st.slide);if(d<=12)return;tween(st,{facing:to>st.slide?1:-1},.15);rolling=true;const dur=d/70+.4;tween(st,{slide:to},dur);await w(dur,g);rolling=false}
+ async function idle(g){switch(Math.random()*7|0){
+  case 0:rolling=true;for(let i=0;i<3;i++){tween(st,{lift:-3},.08,E.out);await sleep(.1);tween(st,{lift:0},.08,E.in);await sleep(.12)}rolling=false;break;
+  case 1:tween(st,{lift:-12},.18,E.out);await sleep(.18);tween(st,{lift:0},.18,E.in);await sleep(.2);break;
+  case 2:tween(st,{facing:-st.facing},.12);await sleep(.5);tween(st,{facing:-st.facing},.12);await sleep(.2);break;
+  case 3:tween(st,{tilt:-10},.2,E.out);await sleep(.3);tween(st,{tilt:0},.3,E.bouncy);await sleep(.2);break;
+  default:await w(.5+Math.random()*.7,g)}}
+ async function ride(g){if(!await w(1.2,g))return;let since=0;
+  while(alive(g)){if(busy){await sleep(.3);continue}
+   if(since>=3+(Math.random()*3|0)){since=0;await trick(true);continue}
+   since++;await cruise(-105+Math.random()*210,g);if(!alive(g))return;await idle(g)}}
+ const clampS=v=>Math.max(-105,Math.min(105,v));
+ async function trick(afterLine){if(busy)return;const g=gen;busy=true;if(afterLine)await waitRead(g);if(!alive(g)){busy=false;return}
+  const tr=rnd(TRICKS);sayLine(rnd((momo()?M_START:TSTART)[tr]));play('vroom');await sleep(.35);
+  switch(tr){
+   case'wheelie':rolling=true;tween(st,{tilt:-24},.3,E.out);tween(st,{slide:st.facing*100},1.4);await sleep(1.4);tween(st,{tilt:0},.4,E.bouncy);await sleep(.4);rolling=false;break;
+   case'stoppie':rolling=true;tween(st,{slide:clampS(st.slide+st.facing*70)},.6,E.out);await sleep(.4);tween(st,{nose:20},.2,E.out);rolling=false;await sleep(.9);tween(st,{nose:0},.35,E.bouncy);await sleep(.4);break;
+   case'jump':tween(st,{lift:-42},.3,E.out);await sleep(.3);tween(st,{lift:0},.3,E.in);await sleep(.35);break;
+   case'bunnyHops':rolling=true;for(let i=0;i<4;i++){tween(st,{lift:-18,slide:clampS(st.slide+st.facing*18)},.15,E.out);await sleep(.15);tween(st,{lift:0},.15,E.in);await sleep(.17)}rolling=false;break;
+   case'backflip':tween(st,{lift:-45},.3,E.out);tween(st,{spin:st.spin-360},.65);await sleep(.35);tween(st,{lift:0},.3,E.in);await sleep(.4);break;
+   case'doubleFlip':tween(st,{lift:-58},.45,E.out);tween(st,{spin:st.spin-720},1);await sleep(.55);tween(st,{lift:0},.4,E.in);await sleep(.5);tween(st,{tilt:-8},.3,E.bouncy);await sleep(.15);tween(st,{tilt:0},.3,E.bouncy);break;
+   case'burnout':smoke=true;rolling=true;for(let i=0;i<16;i++){st.shake=i%2===0?3:-3;await sleep(.06)}st.shake=0;tween(st,{slide:st.facing*105},.5,E.in);await sleep(.5);smoke=false;rolling=false;break;
+   case'doughnut':{smoke=true;rolling=true;const c=st.slide;for(let i=0;i<6;i++){const s=i%2===0?1:-1;tween(st,{facing:s,slide:c+s*25,lift:i%2===0?-6:0},.22);await sleep(.24)}tween(st,{slide:c,lift:0},.2,E.out);await sleep(.25);smoke=false;rolling=false;break}
+   case'rideOff':rolling=true;tween(st,{slide:st.facing*520},.7,E.in);await sleep(1.3);st.slide=-st.facing*520;await sleep(.05);tween(st,{slide:0},.9,E.out);await sleep(.9);rolling=false;break}
+  await waitTyped(g,4);await sleep(.8);if(alive(g))sayLine(rnd((momo()?M_FIN:TFIN)[tr]||(momo()?M_FIN:TFIN)._));busy=false}
+ function render(){if(!el||!el.isConnected)return;const w=el.querySelectorAll('[data-w]');
+  w[0].style.transform=`translate(${st.slide+st.shake}px,${st.lift}px)`;w[1].style.transform=`scaleX(${st.facing})`;w[2].style.transform=`rotate(${st.spin}deg)`;w[3].style.transform=`rotate(${st.nose}deg)`;w[4].style.transform=`rotate(${st.tilt}deg)`;
+  bike.moving=rolling||busy;dust.style.opacity=rolling||smoke?1:0;
+  if(rolling||smoke){const t=performance.now()/1000,cnt=smoke?10:5;dctx.clearRect(0,0,44,26);dctx.fillStyle=hx(T.soft);
+   for(let i=0;i<cnt;i++){const ph=(t*(smoke?2.4:1.8)+i/cnt)%1,s=(smoke?9:5)*(.4+ph);dctx.globalAlpha=(1-ph)*(smoke?.9:.6);dctx.fillRect(44-ph*44-s/2,26-4-ph*(smoke?18:8)-(i%3)*2,s,s)}dctx.globalAlpha=1}}
+ return{start(){gen++;const g=gen;busy=false;typed=true;lineOn=false;deck=[];rolling=smoke=false;st={slide:0,shake:0,lift:0,tilt:0,nose:0,spin:0,facing:1};
+   const host=$('mbHost');host.innerHTML=`<div class="mb"><div class="say"></div><div class="lane"><div data-w class="w1"><div data-w class="w2"><div data-w class="w3"><div data-w class="w4"><div data-w class="w5"><canvas class="dust" width="44" height="26"></canvas></div></div></div></div></div></div><div class="rd"></div></div>`;
+   el=host.firstChild;say=el.querySelector('.say');bike=PixelBike(3,menuRider);const w5=el.querySelector('.w5');w5.prepend(bike.c);dust=el.querySelector('.dust');dctx=dust.getContext('2d');
+   bike.c.setAttribute('role','button');bike.c.setAttribute('aria-label',(momo()?'Momo':'Biker')+'. Tap for a trick.');bike.c.tabIndex=0;
+   bike.c.onclick=()=>trick(false);bike.c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trick(false)}};
+   ticks.delete(MB._r);MB._r=render;ticks.add(render);talk(g);ride(g)},
+  stop(){gen++;ticks.delete(MB._r);if(say)clearBubble(say)}}})();
+
+// ---------- welcome / name ----------
+async function welcome(){$('menu').hidden=true;$('game').hidden=true;const W=$('welcome');W.hidden=false;$('wForm').hidden=true;$('wErr').hidden=true;$('wName').value='';clearBubble($('wSay'));
+ const host=$('wBikeWrap');host.innerHTML='';const bk=PixelBike(7);host.appendChild(bk.c);const o={x:-900};const f=()=>{bk.c.style.transform=`translateX(${o.x}px)`};f();ticks.add(f);
+ play('vroom');await sleep(.1);tween(o,{x:0},1.3,E.out);await sleep(1.4);bk.moving=false;
+ bubble($('wSay'),'What’s your name, Pal?',22);$('wForm').hidden=false;setTimeout(()=>{try{$('wName').focus()}catch(e){}},50);
+ W._done=async name=>{$('wForm').hidden=true;bubble($('wSay'),'Cool. Smell ya later.',22);await sleep(2);clearBubble($('wSay'));bk.moving=true;play('vroom');
+  await tween(o,{x:1400},1,E.in);ticks.delete(f);playerName=name;S.set('playerName',name);W.hidden=true;showMenu()}}
+$('wName').oninput=()=>{$('wErr').hidden=true};
+$('wForm').onsubmit=e=>{e.preventDefault();const v=$('wName').value.trim();if(!v){$('wErr').textContent='Type a name first.';$('wErr').hidden=false;return}$('wName').blur();$('welcome')._done(v.slice(0,16))};
+
+// ---------- settings menu, themes, confirm ----------
+function openPop(anchor){const p=$('pop'),inGame=Z.mode!=null;
+ p.innerHTML=(inGame?`<button data-a="mode">Change mode <span>🏁</span></button>`:'')+`<button data-a="theme">Theme: ${esc(T.name)} <span>🎨</span></button>`+(inGame?'':`<button data-a="name">Change name <span>👤</span></button>`)
+  +`<hr><button data-a="music" role="menuitemcheckbox" aria-checked="${musicOn}">Music <span class="sw${musicOn?' on':''}"></span></button><button data-a="sfx" role="menuitemcheckbox" aria-checked="${sfxOn}">Sound effects <span class="sw${sfxOn?' on':''}"></span></button>`
+  +(Z.lifeA>0?`<div class="note">All time: ${Z.lifeC} of ${Z.lifeA} correct</div>`:'')+`<hr><button data-a="reset" class="danger">Reset stats</button>`;
+ const r=anchor.getBoundingClientRect();p.hidden=false;$('scrim').hidden=false;p.style.top=Math.min(r.bottom+4,innerHeight-p.offsetHeight-8)+'px';p.style.right=Math.max(8,innerWidth-r.right)+'px';p.style.left='auto';
+ const first=p.querySelector('button');first&&first.focus()}
+function closePop(){$('pop').hidden=true;$('scrim').hidden=true}
+document.querySelectorAll('.dots').forEach(b=>b.onclick=()=>{play('blip');openPop(b)});
+$('scrim').onclick=closePop;
+$('pop').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='music'){musicOn=!musicOn;S.set('musicOn',musicOn);Chip.st.musicOn=musicOn&&splashDone;openPop(document.querySelector(Z.mode?'#game .dots':'#menu .dots'));return}
+ if(a==='sfx'){sfxOn=!sfxOn;S.set('sfxOn',sfxOn);Chip.st.sfxOn=sfxOn;openPop(document.querySelector(Z.mode?'#game .dots':'#menu .dots'));return}
+ closePop();if(a==='mode')quit();if(a==='theme')openThemes();if(a==='name'){MB.stop();playerName='';S.set('playerName','');welcome()}if(a==='reset')$('confirm').hidden=false};
+function openThemes(){const list=[...THEMES,...(cheatsFound.includes('nosferatu')?[SECRET]:[])];
+ $('shList').innerHTML=list.map(p=>`<button class="th" data-id="${p.id}"><span class="pv" style="background:${hx(p.bg)}"><i style="background:${hx(p.accent)}"></i><b style="background:${hx(p.box)};color:${hx(p.text)};border:${Math.min(p.border,2)}px solid ${hx(p.frame)};font-family:${FONTS[p.font].replace(/"/g,"'")}">Aa</b></span><span class="nm" style="font-family:${FONTS[p.font].replace(/"/g,"'")}">${esc(p.name)}</span>${p.id===themeID?'<b>✓</b>':''}</button>`).join('');
+ $('sheet').hidden=false}
+$('shList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;themeID=b.dataset.id;S.set('theme',themeID);applyTheme();$('sheet').hidden=true;if(!$('game').hidden)fitQuote()};
+$('shDone').onclick=()=>{$('sheet').hidden=true};$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true};
+$('cfNo').onclick=()=>{$('confirm').hidden=true};$('cfYes').onclick=()=>{resetStats();$('confirm').hidden=true};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('pop').hidden)closePop();else if(!$('sheet').hidden)$('sheet').hidden=true;else if(!$('confirm').hidden)$('confirm').hidden=true});
+
+// ---------- cheats (port of Cheats.swift) ----------
+const PAD={up:'▲',down:'▼',left:'◀',right:'▶',a:'A',b:'B',start:'START'};
+const CHEATS=[
+ {id:'dracula',code:['b','left','a','b','left','a','b','left','a'],name:'Bla bla bla: the complete Dracula',short:'📖 Read Dracula'},
+ {id:'party',code:['up','up','down','down','left','right','left','right','b','a'],name:'Party mode: instant NICE!',short:'✨ Party mode'},
+ {id:'parade',code:['up','up','up','a'],name:'Bike parade',short:'🏁 Bike parade'},
+ {id:'nosferatu',code:['down','down','down','b'],name:'Secret theme: Nosferatu',short:'🌙 Nosferatu'},
+ {id:'bikeRun',code:['b','a','down','b','a','down','b','a','down','start'],name:'BAD BAD BAD: Bike Run mini-game',short:'🏍 Bike Run'},
+ {id:'rider',code:['a','b','a','b','up','down','up','down','start'],name:'New rider: Momo takes the menu!',short:'👯 Swap rider'}];
+let inputs=[];
+function renderPad(){const d=$('chDisp');d.textContent=inputs.length?inputs.slice(-10).map(k=>PAD[k]).join(' '):'Enter a code';d.classList.toggle('empty',!inputs.length);
+ $('chCount').textContent=`Codes found: ${cheatsFound.length}/${CHEATS.length}`;
+ const un=CHEATS.filter(c=>cheatsFound.includes(c.id));$('chUnl').innerHTML=un.length?`<div style="font-size:12px;font-weight:700;color:var(--soft);margin:8px 0">UNLOCKED</div><div class="ugrid">${un.map(c=>`<button class="btn chc" data-c="${c.id}">${esc(c.short)}</button>`).join('')}</div>`:''}
+function openCheats(){inputs=[];$('chBan').innerHTML='';renderPad();$('cheats').hidden=false}
+function closeCheats(){$('cheats').hidden=true}
+$('cheatBtn').onclick=()=>{play('blip');openCheats()};$('chClose').onclick=closeCheats;$('chClear').onclick=()=>{inputs=[];renderPad()};
+function press(k){play('blip');buzz(8);inputs.push(k);if(inputs.length>20)inputs=inputs.slice(-20);
+ const c=CHEATS.find(c=>inputs.length>=c.code.length&&inputs.slice(-c.code.length).join()===c.code.join());renderPad();if(!c)return;
+ inputs=[];play('cheat');buzz([20,40,20]);if(!cheatsFound.includes(c.id)){cheatsFound=[...cheatsFound,c.id].sort();S.set('cheatsFound',cheatsFound)}renderPad();
+ $('chBan').innerHTML=`<div class="ban">CHEAT ACTIVATED: ${esc(c.name)}</div>`;setTimeout(()=>launch(c.id),700)}
+document.querySelectorAll('#cheats [data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k));
+$('chUnl').onclick=e=>{const b=e.target.closest('[data-c]');if(b)launch(b.dataset.c)};
+addEventListener('keydown',e=>{if($('cheats').hidden||!$('reader').hidden||!$('runner').hidden)return;const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',A:'a',b:'b',B:'b',Enter:'start'}[e.key];
+ if(m){e.preventDefault();press(m)}else if(e.key==='Escape')closeCheats()});
+function launch(id){if(id==='dracula')return openReader();if(id==='bikeRun')return openRunner();
+ closeCheats();if(id==='rider'){menuRider=menuRider==='momo'?'biker':'momo';S.set('menuRider',menuRider);play('vroom');if(!$('menu').hidden)MB.start();return}
+ if(id==='party'){play('boom');celebrate10()}if(id==='parade'){play('vroom');parade()}if(id==='nosferatu'){themeID='nosferatu';S.set('theme',themeID);applyTheme()}}
+
+// ---------- Dracula reader ----------
+let book=null,rTops=[],rRestored=false,rChapters=[];
+const isChap=p=>p.startsWith('CHAPTER')&&p.length<80;
+async function openReader(){$('reader').hidden=false;const body=$('rBody');
+ if(!book){body.innerHTML='<p style="padding-top:80px;text-align:center;color:var(--soft)">Summoning the Count…</p>';
+  try{const r=await fetch('dracula.json');if(!r.ok)throw 0;book=await r.json()}catch(e){book=null;body.innerHTML='<p style="padding-top:80px;text-align:center">Couldn’t load the book. It loads from the same place as the game, so open the game from its web link (a file opened straight from your computer can’t load it).</p><p style="text-align:center"><button class="btn acc" id="rRetry" style="padding:10px 18px">Try again</button></p>';$('rRetry').onclick=openReader;return}}
+ if(!body.dataset.ready){const it=s=>esc(s).replace(/_([^_]+)_/g,'<em>$1</em>');
+  body.innerHTML=`<div style="padding-top:20px"><div style="font:900 44px Lora,Georgia,serif;color:var(--accent)">DRACULA</div><div style="font:17px Lora,Georgia,serif;color:var(--soft);margin-bottom:20px">Bram Stoker, 1897</div></div>`+book.map((p,i)=>isChap(p)?`<p class="chap" data-i="${i}">${esc(p)}</p>`:/^[*\s]+$/.test(p)?`<p class="star" data-i="${i}">*   *   *</p>`:(p.length<60&&p===p.toUpperCase())?`<p class="caps" data-i="${i}">${esc(p)}</p>`:`<p data-i="${i}">${it(p)}</p>`).join('')+`<p style="text-align:center;font:700 22px Lora,serif;color:var(--accent);padding:40px 0">THE END</p>`;
+  body.dataset.ready=1;rChapters=book.map((p,i)=>isChap(p)?[i,p.charAt(0)+p.slice(1).toLowerCase().replace(/ ([ivxlc]+)$/,(m,r)=>' '+r.toUpperCase())]:null).filter(Boolean);
+  $('rCh').innerHTML='<option value="" disabled selected>Chapters</option>'+rChapters.map(([i,t])=>`<option value="${i}">${esc(t)}</option>`).join('')}
+ rTops=[...body.querySelectorAll('[data-i]')];rRestored=false;const saved=Math.min(S.get('draculaParagraph',0),book.length-1);
+ requestAnimationFrame(()=>{if(saved>0){jumpTo(saved);const ch=chapterAt(saved);showNote(`Picked up where you left off · ${ch||''}`)}else $('rScroll').scrollTop=0;setTimeout(()=>{rRestored=true;rPos()},500)})}
+function chapterAt(i){let t=null;for(const[k,n]of rChapters){if(k<=i)t=n;else break}return t}
+function jumpTo(i){const el=$('rBody').querySelector(`[data-i="${i}"]`);if(el)$('rScroll').scrollTop=el.offsetTop-8}
+function topIndex(){const st=$('rScroll').scrollTop+12;let lo=0,hi=rTops.length-1,ans=0;while(lo<=hi){const m=(lo+hi)>>1;if(rTops[m].offsetTop+rTops[m].offsetHeight>st){ans=m;hi=m-1}else lo=m+1}return rTops[ans]?+rTops[ans].dataset.i:0}
+function rPos(){if(!book)return;const i=topIndex();$('rPos').innerHTML=`<span>${esc(chapterAt(i)||'Start')} · ${Math.round(i/Math.max(1,book.length-1)*100)}%</span>`;if(rRestored)S.set('draculaParagraph',i)}
+let rRaf=0;$('rScroll').addEventListener('scroll',()=>{if(rRaf)return;rRaf=requestAnimationFrame(()=>{rRaf=0;rPos()})},{passive:true});
+$('rCh').onchange=e=>{jumpTo(+e.target.value);e.target.selectedIndex=0};
+$('rClose').onclick=()=>{$('reader').hidden=true;const n=$('rNote');n&&n.remove()};
+function showNote(t){const old=$('rNote');old&&old.remove();const n=document.createElement('div');n.id='rNote';n.innerHTML=`<span>${esc(t)}</span><button>Start over</button>`;$('reader').appendChild(n);
+ n.querySelector('button').onclick=()=>{$('rScroll').scrollTop=0;S.set('draculaParagraph',0);n.remove()};setTimeout(()=>n.remove(),5000)}
+
+// ---------- Bike Run (port of Runner.swift) ----------
+const HAZ=[{id:'cone',sp:["...O...","..OOO..","..WWW..",".OOOOO.",".WWWWW.","OOOOOOO","KKKKKKK"],line:'Coned it.'},{id:'oil',sp:["..KKKKKKKK..","KKKPKKKBKKKK",".KKKKKKKKKK."],line:'Slipped on the oil slick.'},{id:'banana',sp:["......YK",".....YY.","Y...YYY.","YY.YYY..",".YYYY...","..YY...."],line:'Banana’d.'}];
+const HCOL={O:'#ff7a1a',W:'#fff',K:'#222',P:'#9b6bff',B:'#3ad8ff',Y:'#ffd93a'};
+const RN={px:3.5,opx:5,bikeX:40,g:2600,jump:860,v0:280,vmax:720};
+const R={state:'ready',score:0,best:S.get('runnerBest',0),newBest:false,y:0,vy:0,speed:RN.v0,obs:[],dist:0,gap:500,last:0,hit:HAZ[0],tick:0};
+const rc=$('rnc'),rctx=rc.getContext('2d');
+function sizeRunner(){const d=Math.min(2,devicePixelRatio||1);rc.width=innerWidth*d;rc.height=innerHeight*d;rctx.setTransform(d,0,0,d,0,0)}
+function openRunner(){$('runner').hidden=false;sizeRunner();R.state='ready';R.obs=[];R.dist=0;R.y=0;R.score=0;runnerCard();drawRunner()}
+function runnerCard(){const c=$('rnCard'),m=menuRider==='momo';$('rnPause').hidden=R.state!=='running';$('rnS').textContent=R.score;$('rnB').textContent=R.best;
+ const big=(l,f,id)=>`<button class="btn ${f?'acc':'chc'} wide" id="${id}">${l}</button>`;
+ if(R.state==='ready')c.innerHTML=`<div><div style="font-size:30px;font-weight:900;color:var(--accent)">${m?'SCOOTER RUN':'BIKE RUN'}</div><div style="font:16px/1.4 system-ui,sans-serif">Tap anywhere to jump.<br>Dodge the cones, oil slicks and bananas.</div>${big('Let’s ride',1,'rnGo')}</div>`;
+ else if(R.state==='paused')c.innerHTML=`<div><div style="font-size:30px;font-weight:900;color:var(--accent)">PAUSED</div><div>Score: ${R.score}</div>${big('Resume',1,'rnRes')}${big('End game',0,'rnEnd')}</div>`;
+ else if(R.state==='over')c.innerHTML=`<div><div style="font-size:32px;font-weight:900;color:var(--bad)">WIPEOUT!</div><div class="sm">${esc(R.hit.line)}</div><div class="huge">${R.score}</div><div style="font-weight:700;color:${R.newBest?'var(--accent)':'var(--boxSoft)'}">${R.newBest?'New best!':'Best: '+R.best}</div>${big('Ride again',1,'rnGo')}${big('End game',0,'rnEnd')}</div>`;
+ else c.innerHTML='';
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=e=>{e.stopPropagation();f()}};on('rnGo',runStart);on('rnRes',()=>{R.state='running';R.last=now();runnerCard()});on('rnEnd',closeRunner)}
+function runStart(){Object.assign(R,{y:0,vy:0,speed:RN.v0,obs:[],dist:0,gap:500,score:0,newBest:false,state:'running',last:now()});runnerCard();rJump()}
+function rJump(){if(R.y!==0)return;R.vy=RN.jump;play('blip')}
+function closeRunner(){R.state='ready';$('runner').hidden=true}
+function rTap(){if(R.state==='ready')runStart();else if(R.state==='running')rJump()}
+rc.addEventListener('pointerdown',e=>{e.preventDefault();rTap()});
+$('rnPause').onclick=()=>{if(R.state==='running'){R.state='paused';runnerCard()}};$('rnX').onclick=closeRunner;
+addEventListener('keydown',e=>{if($('runner').hidden)return;if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){e.preventDefault();if(R.state!=='paused'&&R.state!=='over')rTap()}else if(e.key==='Escape')closeRunner()});
+const hsize=h=>({w:h.sp[0].length*RN.opx,h:h.sp.length*RN.opx});
+function stepRunner(){const t=now(),dt=Math.min(1/30,t-R.last);R.last=t;const W=innerWidth;
+ R.speed=Math.min(RN.vmax,R.speed+9*dt);R.dist+=R.speed*dt;R.vy-=RN.g*dt;R.y+=R.vy*dt;if(R.y<=0){R.y=0;R.vy=0}
+ for(const o of R.obs)o.x-=R.speed*dt;R.obs=R.obs.filter(o=>o.x>=-100);R.gap-=R.speed*dt;
+ if(R.gap<=0){R.obs.push({k:rnd(HAZ),x:W+40});R.gap=R.speed*.85+Math.random()*R.speed*.9+120}
+ const s=Math.floor(R.dist/12);if(Math.floor(s/100)>Math.floor(R.score/100))play('correct');R.score=s;$('rnS').textContent=s;
+ const bw=BIKE[0].length*RN.px,L=RN.bikeX+10,Rr=RN.bikeX+bw-10;
+ for(const o of R.obs){const z=hsize(o.k);if(Rr>o.x+4&&L<o.x+z.w-4&&R.y<z.h-4){R.hit=o.k;play('wrong');buzz([40,60,40]);if(R.score>R.best){R.best=R.score;R.newBest=true;S.set('runnerBest',R.best)}R.state='over';runnerCard();return}}
+ R.tick++}
+function drawRunner(){const W=innerWidth,H=innerHeight,c=rctx,g=H*.68;c.fillStyle=hx(T.bg);c.fillRect(0,0,W,H);
+ c.fillStyle=hx(T.soft);c.globalAlpha=.25;for(let i=0;i<5;i++){const span=W+120,x=span-((R.dist*.15+i*170)%span)-60,y=H*(.2+.07*(i%3));c.fillRect(x,y,40,10);c.fillRect(x+10,y-5,24,10)}c.globalAlpha=1;
+ c.fillStyle=hx(T.box);c.fillRect(0,g,W,H-g);c.fillStyle=hx(T.frame);c.fillRect(0,g,W,3);c.fillStyle=hx(T.soft);c.globalAlpha=.7;for(let x=-(R.dist%48);x<W;x+=48)c.fillRect(x,g+34,24,4);c.globalAlpha=1;
+ for(const o of R.obs){const z=hsize(o.k);drawSprite(c,o.k.sp,o.x,g-z.h,RN.opx,ch=>HCOL[ch]||null)}
+ const rows=spriteOf(menuRider),rolling=R.state==='running'&&R.y===0&&Math.floor(R.tick/3)%2===0;drawSprite(c,rows,RN.bikeX,g-rows.length*RN.px-R.y-(rolling?1.5:0),RN.px,ch=>riderColor(menuRider,ch))}
+ticks.add(()=>{if($('runner').hidden)return;if(R.state==='running')stepRunner();drawRunner()});
+addEventListener('resize',()=>{if(!$('runner').hidden)sizeRunner()});
+
+// ---------- splash: Sea Lily Games (port of Intro.swift) ----------
+let splashDone=false;
+function lily(c,cx,cy,s,e){c.lineCap='round';c.lineJoin='round';c.strokeStyle='#b86b8e';c.lineWidth=5*s;c.beginPath();c.moveTo(cx,cy);for(let k=1;k<=9;k++)c.lineTo(cx+Math.sin(e*2+k*.6)*4*s,cy+k*12*s);c.stroke();
+ for(let i=0;i<10;i++){const fr=i/9;let a=-Math.PI*.95+fr*Math.PI*.9+Math.sin(e*2.2+i)*.07;const curl=fr<.5?1:-1;let x=cx,y=cy;const pts=[[x,y]];
+  for(let k=0;k<14;k++){const st=(9-k*.35)*s;a+=curl*(.02+k*.011);x+=Math.cos(a)*st;y+=Math.sin(a)*st;pts.push([x,y])}
+  c.strokeStyle='rgba(255,214,227,.85)';c.lineWidth=1.6*s;c.lineCap='butt';
+  for(let k=1;k<pts.length-1;k++){const aa=Math.atan2(pts[k+1][1]-pts[k][1],pts[k+1][0]-pts[k][0]),len=9*(1-k/14)*s+2*s;for(const sd of[-1,1]){const pa=aa+sd*1.1;c.beginPath();c.moveTo(pts[k][0],pts[k][1]);c.lineTo(pts[k][0]+Math.cos(pa)*len,pts[k][1]+Math.sin(pa)*len);c.stroke()}}
+  c.lineCap='round';c.strokeStyle=i%2===0?'#ff7fa8':'#c9a7ff';c.lineWidth=4*s;c.beginPath();pts.forEach(([px,py],j)=>j?c.lineTo(px,py):c.moveTo(px,py));c.stroke()}
+ c.fillStyle='#ff4f8b';c.beginPath();c.ellipse(cx,cy+1*s,12*s,10*s,0,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(cx-2*s,cy-3*s,4*s,3*s,0,0,Math.PI*2);c.fill()}
+function runSplash(){const sp=$('splash'),cv=$('slc'),c=cv.getContext('2d'),t0=now(),title=$('slt');
+ title.innerHTML=[...'Sea Lily Games'].map(ch=>`<span style="display:inline-block">${ch===' '?'&nbsp;':ch}</span>`).join('');const letters=[...title.children];
+ const fin=()=>{if(splashDone)return;splashDone=true;ticks.delete(draw);sp.style.transition='opacity .4s';sp.style.opacity=0;setTimeout(()=>sp.remove(),400);Chip.st.musicOn=musicOn;afterSplash()};
+ function draw(){const e=now()-t0,d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==W*d){cv.width=W*d;cv.height=H*d}c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.2;for(let i=0;i<16;i++){const sd=i*1.37,x=W*(Math.sin(sd*12.9)+1)/2,sp2=35+(i%5)*16,tr=(e*sp2+sd*90)%(H+60),y=H+20-tr,r=2+i%4;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke()}
+  const land=Math.min(1,e/1.8),ea=1-(1-land)**3,s=Math.min(W,440)/400*1.45;lily(c,W/2+Math.sin(e*1.6)*18*(1-ea*.7),-140+(H*.42+140)*ea,s,e);
+  const tin=Math.min(1,Math.max(0,(e-1.5)/.6));title.style.opacity=tin;title.style.transform=`scale(${.85+.15*tin})`;letters.forEach((l,i)=>l.style.transform=`translateY(${Math.sin(e*4+i*.55)*7}px)`);
+  sp.style.opacity=e<3.3?1:Math.max(0,1-(e-3.3)/.5);if(e>=3.8)fin()}
+ ticks.add(draw);sp.onclick=fin;addEventListener('keydown',function k(){removeEventListener('keydown',k);fin()})}
+function afterSplash(){if(!playerName)welcome();else showMenu()}
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){Chip.pause();if(R.state==='running'){R.state='paused';runnerCard()}}else Chip.resume()});
+applyTheme();setScale();Chip.st.sfxOn=sfxOn;runSplash();
+}
+</script>
+</body>
+</html>

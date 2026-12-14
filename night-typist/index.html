@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Typist</title>
+<meta name="claude:search" content="A typing speed trainer that uses passages from Bram Stoker's Dracula, or any text the player pastes in. Shows live words per minute and accuracy, with single-passage, 30-second and 60-second sprint modes, an easy mode without punctuation, color themes and retro sound effects. Similar to a typing test or WPM test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Courier+Prime:wght@400;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
+body,body[data-skin=castle]{--bg:#2a0d14;--card:#f3ece2;--ink:#f3ece2;--cink:#24161a;--acc:#b3122e;--soft:#d9cfc2;--ok:#24161a;--dim:#9a8f86;--bad:#c8102e;--badbg:#ffd5dc}
+body[data-skin=mono]{--bg:#fff;--card:#fff;--ink:#000;--cink:#000;--acc:#000;--soft:#ccc;--ok:#000;--dim:#9a9a9a;--bad:#000;--badbg:#ddd}
+body[data-skin=midnight]{--bg:#12122a;--card:#1f1f44;--ink:#e9e9ff;--cink:#e9e9ff;--acc:#ffd166;--soft:#34346a;--ok:#e9e9ff;--dim:#6f6fa8;--bad:#ff6b81;--badbg:#4a2040}
+body[data-skin=pocket]{--bg:#8bac0f;--card:#9bbc0f;--ink:#0f380f;--cink:#0f380f;--acc:#306230;--soft:#7a9c0c;--ok:#0f380f;--dim:#5a7a0a;--bad:#0f380f;--badbg:#6a8c0a}
+body[data-skin=lagoon]{--bg:#0e6e7a;--card:#fdfaf3;--ink:#fff;--cink:#16323a;--acc:#ff6b4a;--soft:#cfe9ea;--ok:#16323a;--dim:#8aa5a8;--bad:#e2413b;--badbg:#ffd9d3}
+body[data-skin=grape]{--bg:#5b2a86;--card:#f6efff;--ink:#fff;--cink:#2d0f4a;--acc:#00a38d;--soft:#e0cffa;--ok:#2d0f4a;--dim:#a08cbc;--bad:#d6336c;--badbg:#ffd6e5}
+h1,h2,.f{font-family:"IM Fell English SC",Georgia,serif;font-weight:400}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-skin="castle">
+
+<style>
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:860px;margin:0 auto;padding:18px 16px 8px}
+header h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:0;flex:1 1 220px}
+header small{display:block;font:700 13px Nunito,sans-serif;opacity:.8}
+.hb{min-height:44px;border-radius:12px;border:2px solid currentColor;background:transparent;padding:0 12px}
+.hb option{color:#000}
+</style>
+<header>
+  <h1>Night Typist<small>Sea Lily Games</small></h1>
+  <select id="skin" class="hb" aria-label="Theme">
+    <option value="castle">Castle</option><option value="mono">Black &amp; white</option><option value="midnight">Midnight</option>
+    <option value="pocket">Pocket</option><option value="lagoon">Lagoon</option><option value="grape">Grape</option>
+  </select>
+  <button id="mute" class="hb" aria-pressed="false">Sound on</button>
+</header>
+
+<style>
+main{max-width:860px;margin:0 auto;padding:8px 16px 40px}
+.card{background:var(--card);color:var(--cink);border-radius:18px;padding:clamp(18px,4vw,30px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+body[data-skin=mono] .card{border:3px solid #000;box-shadow:8px 8px 0 #000}
+.grp{margin:0 0 20px}
+.grp h2{font-size:22px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--soft);background:transparent;font-weight:800;text-align:left}
+.chip span{display:block;font-weight:500;font-size:13px;opacity:.8}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+body[data-skin=midnight] .chip[aria-pressed=true],body[data-skin=pocket] .chip[aria-pressed=true]{color:var(--card)}
+.big{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:26px "IM Fell English SC",serif}
+body[data-skin=midnight] .big,body[data-skin=pocket] .big{color:var(--card)}
+.note{font-size:14px;opacity:.85;margin:10px 0 0}
+textarea{width:100%;min-height:140px;border-radius:12px;border:2px solid var(--soft);background:#fff;color:#111;padding:10px;font:15px/1.4 "Courier Prime",monospace}
+.mini{min-height:44px;border-radius:10px;border:2px solid var(--soft);background:transparent;font-weight:800;padding:0 14px;margin-top:8px}
+</style>
+<main>
+<section id="menu" class="card">
+  <div class="grp"><h2>Text</h2><div class="chips" id="sources"></div>
+    <div id="own" hidden>
+      <p class="note">Paste anything: a chapter, an article, a whole book. Blank lines split it into passages. A full Project Gutenberg file works; its header and license are skipped.</p>
+      <textarea id="ownText" aria-label="Your own text" placeholder="Paste text here"></textarea>
+      <button class="mini" id="saveOwn">Use this text</button> <span id="ownInfo" class="note"></span>
+    </div>
+  </div>
+  <div class="grp"><h2>Length</h2><div class="chips" id="lengths"></div></div>
+  <div class="grp"><h2>Difficulty</h2><div class="chips" id="diffs"></div></div>
+  <button class="big" id="start">Begin</button>
+  <p class="note">Best for this setup: <b id="best">none yet</b></p>
+</section>
+
+<style>
+.bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-bottom:14px;font-weight:800}
+.bar b{display:block;font:700 28px "Courier Prime",monospace;line-height:1}
+.box{position:relative;border-radius:12px;background:rgba(0,0,0,.04);padding:16px;max-height:min(52vh,360px);overflow:auto;cursor:text}
+body[data-skin=midnight] .box{background:rgba(255,255,255,.04)}
+#txt{font:clamp(18px,4.4vw,24px)/1.6 "Courier Prime",monospace;white-space:pre-wrap;overflow-wrap:break-word;margin:0;color:var(--dim)}
+#txt .k{color:var(--ok)}
+#txt .x{color:var(--bad);background:var(--badbg);border-radius:3px}
+#txt .c{border-left:3px solid var(--acc);margin-left:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{border-color:transparent}}
+#inp{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;background:transparent;color:transparent;caret-color:transparent;resize:none}
+.src{font-size:14px;opacity:.8;margin:10px 0 0;font-style:italic}
+.tip{font-size:14px;text-align:center;margin:8px 0 0;opacity:.8}
+.prog{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.tool{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--soft);background:transparent;font-weight:800}
+</style>
+<section id="play" class="card" hidden>
+  <div class="bar"><div>WPM<b id="wpm">0</b></div><div>Accuracy<b id="acc">100%</b></div><div><span id="tLabel">Time</span><b id="time">0.0</b></div><button class="tool" id="quit">Quit</button></div>
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="box" id="box"><p id="txt"></p><textarea id="inp" aria-label="Type the passage here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></div>
+  <p class="src" id="src"></p>
+  <p class="tip" id="tip">Tap the text and start typing. The clock starts on your first key.</p>
+</section>
+
+<style>
+#res h2{font-size:clamp(34px,8vw,50px);line-height:1.05;margin:0 0 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.stats div{border:2px solid var(--soft);border-radius:12px;padding:12px;text-align:center;font-weight:800}
+.stats b{display:block;font:700 34px "Courier Prime",monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .big{flex:1 1 180px}
+.ghost{background:transparent;color:var(--cink);border:3px solid var(--soft)}
+#rKeys{font-family:"Courier Prime",monospace}
+</style>
+<section id="res" class="card" hidden>
+  <h2 id="rTitle">The night is over</h2>
+  <p id="rSub"></p>
+  <div class="stats"><div>WPM<b id="rWpm">0</b></div><div>Accuracy<b id="rAcc">0%</b></div><div>Time<b id="rTime">0s</b></div><div>Raw WPM<b id="rRaw">0</b></div></div>
+  <p id="rKeys"></p>
+  <div class="row"><button class="big" id="again">Again</button><button class="big ghost" id="home">Menu</button></div>
+</section>
+<p class="note" style="max-width:860px;margin:0 auto;padding:0 16px 24px">Passages are from Bram Stoker's <i>Dracula</i> (1897, public domain, Project Gutenberg text). Curly quotes and long dashes are typed as straight quotes and hyphens.</p>
+</main>
+
+<script>
+{
+let DRAC=[["Chapter XV","Van Helsing went about his work systematically. Holding his candle so that he could read the coffin plates, and so holding it that the sperm dropped in white patches which congealed as they touched the metal, he made assurance of Lucy’s coffin. Another search in his bag, and he took out a turnscrew."],["Log Of The “Demeter.”, Chapter VII","She will be dreaming of this to-night, I am sure. The whole agglomeration of things—the ship steered into port by a dead man; his attitude, tied to the wheel with a crucifix and beads; the touching funeral; the dog, now furious and now in terror—will all afford material for her dreams."],["Dr. Seward’s Diary, Chapter XVIII","If he be not at the place whither he is bound, he can only change himself at noon or at exact sunrise or sunset. These things are we told, and in this record of ours we have proof by inference."],["Chapter III","for it is a comfort and a strength to me whenever I touch it. It is odd that a thing which I have been taught to regard with disfavour and as idolatrous should in a time of loneliness and trouble be of help. Is it that there is something in the essence of the thing itself, or that it is a medium, a tangible help, in conveying memories of sympathy and comfort?"],["Chapter IV","He explained to me that posts were few and uncertain, and that my writing now would ensure ease of mind to my friends; and he assured me with so much impressiveness that he would countermand the later letters, which would be held over at Bistritz until due time in case chance would admit of my prolonging my stay, that to oppose him would have been to create new suspicion."],["Van Helsing., Chapter XXIV","Oh, if such an one was to come from God, and not the Devil, what a force for good might he not be in this old world of ours. But we are pledged to set the world free. Our toil must be in silence, and our efforts all in secret; for in this enlightened age, when men believe not even what they see, the doubting of wise men would be his greatest strength."],["Chapter V","When we are married I shall be able to be useful to Jonathan, and if I can stenograph well enough I can take down what he wants to say in this way and write it out for him on the typewriter, at which also I am practising very hard. He and I sometimes write letters in shorthand, and he is keeping a stenographic journal of his travels abroad. When I am with you I shall keep a diary in the same way."],["Chapter XVII","“Oh, no, not distressed me,” she replied, “but I have been more touched than I can say by your grief. That is a wonderful machine, but it is cruelly true. It told me, in its very tones, the anguish of your heart. It was like a soul crying out to Almighty God. No one must hear them spoken ever again! See, I have tried to be useful."],["Dr. Seward’s Diary, Chapter XXVI","We found Hildesheim in his office, a Hebrew of rather the Adelphi Theatre type, with a nose like a sheep, and a fez. His arguments were pointed with specie—we doing the punctuation—and with a little bargaining he told us what he knew. This turned out to be simple but important. He had received a letter from Mr."],["Chapter III","“Let me advise you, my dear young friend—nay, let me warn you with all seriousness, that should you leave these rooms you will not by any chance go to sleep in any other part of the castle. It is old, and has many memories, and there are bad dreams for those who sleep unwisely. Be warned!"],["Dr. Seward’s Diary, Chapter XXIII","“There’s nothing to do but to wait here. If, however, he doesn’t turn up by five o’clock, we must start off; for it won’t do to leave Mrs. Harker alone after sunset.”"],["“John Seward.”, Chapter X","I followed out his orders, for I knew how right and wise they were. I had done my part, and now my next duty was to keep up my strength. I felt very weak, and in the weakness lost something of the amazement at what had occurred."],["Chapter II","“That treasure has been hidden,” he went on, “in the region through which you came last night, there can be but little doubt; for it was the ground fought over for centuries by the Wallachian, the Saxon, and the Turk. Why, there is hardly a foot of soil in all this region that has not been enriched by the blood of men, patriots or invaders."],["Chapter IV","Close at hand came the howling of many wolves. It was almost as if the sound sprang up at the rising of his hand, just as the music of a great orchestra seems to leap under the bâton of the conductor. After a pause of a moment, he proceeded, in his stately way, to the door, drew back the ponderous bolts, unhooked the heavy chains, and began to draw it open."],["Jonathan Harker’s Journal, Chapter XX","Seward for a moment, and told him where I was off to, promising to come back and tell the rest so soon as I should have found out anything. I drove to Walworth and found, with some difficulty, Potter’s Court. Mr. Smollet’s spelling misled me, as I asked for Poter’s Court instead of Potter’s Court. However, when I had found the court, I had no difficulty in discovering Corcoran’s lodging-house."],["Jonathan Harker’s Journal, Chapter XIX","More than all do I rejoice that this, our first—and perhaps our most difficult and dangerous—step has been accomplished without the bringing thereinto our most sweet Madam Mina or troubling her waking or sleeping thoughts with sights and sounds and smells of horror which she might never forget."],["Chapter III","“Are we to have nothing to-night?” said one of them, with a low laugh, as she pointed to the bag which he had thrown upon the floor, and which moved as though there were some living thing within it. For answer he nodded his head. One of the women jumped forward and opened it. If my ears did not deceive me there was a gasp and a low wail, as of a half-smothered child."],["Perilous Adventure Of Our Interviewer., Chapter XI","They lifted off the body of my dear mother, and laid her, covered up with a sheet, on the bed after I had got up. They were all so frightened and nervous that I directed them to go to the dining-room and have each a glass of wine. The door flew open for an instant and closed again. The maids shrieked, and then went in a body to the dining-room; and I laid what flowers I had on my dear mother’s breast."],["Chapter IV","There was no lethal weapon at hand, but I seized a shovel which the workmen had been using to fill the cases, and lifting it high, struck, with the edge downward, at the hateful face. But as I did so the head turned, and the eyes fell full upon me, with all their blaze of basilisk horror."],["Dr. Seward’s Diary, Chapter XXV","“That I may die now, either by my own hand or that of another, before the greater evil is entirely wrought. I know, and you know, that were I once dead you could and would set free my immortal spirit, even as you did my poor Lucy’s. Were death, or the fear of death, the only thing that stood in the way I would not shrink to die here, now, amidst the friends who love me. But death is not all."],["Jonathan Harker’s Journal, Chapter XIX","Last night I went to bed when the men had gone, simply because they told me to. I didn’t feel sleepy, and I did feel full of devouring anxiety. I kept thinking over everything that has been ever since Jonathan came to see me in London, and it all seems like a horrible tragedy, with fate pressing on relentlessly to some destined end."],["Chapter III","Looking out on this, I felt that I was indeed in prison, and I seemed to want a breath of fresh air, though it were of the night. I am beginning to feel this nocturnal existence tell on me. It is destroying my nerve. I start at my own shadow, and am full of all sorts of horrible imaginings. God knows that there is ground for my terrible fear in this accursed place!"],["Dr. Seward’s Diary, Chapter XXV","“And I,” said Mrs. Harker brightly, and more like her old self than she had been for many a long day, “shall try to be of use in all ways, and shall think and write for you as I used to do. Something is shifting from me in some strange way, and I feel freer than I have been of late!”"],["Mina Murray’s Journal, Chapter VI","I sympathise with her, for I do the same, only Jonathan and I will start in life in a very simple way, and shall have to try to make both ends meet. Mr. Holmwood—he is the Hon. Arthur Holmwood, only son of Lord Godalming—is coming up here very shortly—as soon as he can leave town, for his father is not very well, and I think dear Lucy is counting the moments till he comes."]].map(([s,t])=>({s,t}));
+fetch('passages.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.length){DRAC=d.map(([s,t])=>({s,t}));SOURCES[0][2]=d.length.toLocaleString()+' passages from the novel';if(!$('menu').hidden)renderMenu()}}).catch(()=>{});
+
+const SOURCES=[['drac','Dracula','Passages from the novel'],['own','Your own text','Paste a chapter or a whole book']];
+const LENGTHS=[['one','One passage','Type it to the end'],['30','30-second sprint','As much as you can'],['60','60-second sprint','Passages keep coming']];
+const DIFFS=[['full','Full text','Capitals and punctuation'],['easy','Easy','lowercase, no punctuation']];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('nt_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nt_'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const cfg=Object.assign({src:'drac',len:'one',diff:'full',skin:'castle',mute:false},store.get('cfg',{}));
+let OWN=store.get('own',[]).map(t=>({s:'Your text',t}));
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.replace(/[‘’‛′]/g,"'").replace(/[“”‟″]/g,'"').replace(/[–—―]/g,'-').replace(/…/g,'...').replace(/ /g,' ');
+function chips(el,list,key){$(el).innerHTML=list.map(([v,t,d])=>`<button class="chip" data-v="${v}" aria-pressed="${cfg[key]===v}">${t}<span>${d}</span></button>`).join('');
+ $(el).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cfg[key]=b.dataset.v;save();renderMenu();sfx('tick')}}
+const bkey=()=>cfg.len+'_'+cfg.diff;
+function renderMenu(){chips('sources',SOURCES,'src');chips('lengths',LENGTHS,'len');chips('diffs',DIFFS,'diff');
+ $('own').hidden=cfg.src!=='own';$('ownInfo').textContent=OWN.length?OWN.length+' passages ready':'';
+ const b=store.get('best_'+bkey(),null);$('best').textContent=b==null?'none yet':b+' WPM'}
+function save(){store.set('cfg',cfg)}
+function skin(){document.body.dataset.skin=cfg.skin;$('skin').value=cfg.skin;$('mute').textContent=cfg.mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',cfg.mute)}
+$('skin').onchange=e=>{cfg.skin=e.target.value;save();skin()};
+$('mute').onclick=()=>{cfg.mute=!cfg.mute;save();skin();sfx('tick')};
+
+// own text -> passages of ~120-420 chars
+function chop(raw){raw=norm(raw).replace(/\r/g,'');
+ const a=raw.search(/\*\*\* ?START OF/i),z=raw.search(/\*\*\* ?END OF/i);
+ if(a>=0)raw=raw.slice(raw.indexOf('\n',a)+1,z>a?z:undefined);
+ const paras=raw.split(/\n\s*\n/).map(p=>p.replace(/\s+/g,' ').trim()).filter(p=>p.length>=40&&/[a-z]/.test(p)&&!/^chapter [ivxlc\d]+\.?$/i.test(p));
+ const out=[];for(const p of paras){if(p.length<=420){out.push(p);continue}
+  const sents=p.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g)||[p];let cur='';
+  for(const s of sents){if((cur+s).length>420&&cur.length>=120){out.push(cur.trim());cur=''}cur+=s}if(cur.trim().length>=40)out.push(cur.trim())}
+ return out}
+$('saveOwn').onclick=()=>{const list=chop($('ownText').value);if(!list.length){$('ownInfo').textContent='No passages found. Paste at least a sentence or two.';return}
+ OWN=list.map(t=>({s:'Your text',t}));const kept=store.set('own',list.slice(0,4000));
+ $('ownInfo').textContent=list.length+' passages ready'+(kept?'':' (too big to remember next visit)');$('ownText').value='';sfx('ok')};
+
+// sfx
+let ac=null;
+function sfx(n){if(cfg.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const seq={tick:[[880,.03]],key:[[1400,.012]],bad:[[160,.07]],ok:[[660,.07],[990,.11]],win:[[523,.09],[659,.09],[784,.09],[1047,.22]],over:[[392,.14],[330,.14],[262,.3]]}[n];
+ let t=ac.currentTime;for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=n==='bad'?'sawtooth':'square';o.frequency.value=f;g.gain.setValueAtTime(n==='key'?.025:.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
+
+// game
+let G=null;
+const pool=()=>cfg.src==='own'&&OWN.length?OWN:DRAC;
+const prep=t=>{t=norm(t);if(cfg.diff==='easy')t=t.toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();return t};
+function show(id){for(const s of['menu','play','res'])$(s).hidden=s!==id}
+function pick(){const p=pool();let x;do{x=p[Math.random()*p.length|0]}while(p.length>1&&G&&G.last===x);G.last=x;return x}
+function start(){if(cfg.src==='own'&&!OWN.length){$('ownInfo').textContent='Paste some text and press "Use this text" first.';return}
+ G={t0:0,doneChars:0,keys:0,errs:0,started:false,over:false,limit:cfg.len==='one'?0:+cfg.len};
+ $('tLabel').textContent=G.limit?'Left':'Time';$('time').textContent=G.limit?G.limit.toFixed(1):'0.0';
+ $('wpm').textContent='0';$('acc').textContent='100%';$('tip').hidden=false;show('play');load();focus()}
+function load(){const x=pick();G.target=prep(x.t);G.src=x.s;$('inp').value='';G.prev='';$('src').textContent='— '+x.s;render();$('box').scrollTop=0}
+function focus(){try{$('inp').focus({preventScroll:true})}catch(e){$('inp').focus()}}
+$('box').onclick=focus;
+function render(){const v=G.prev,t=G.target;let h='';
+ for(let i=0;i<t.length;i++){const c=esc(t[i]);if(i<v.length)h+=v[i]===t[i]?`<span class="k">${c}</span>`:`<span class="x">${t[i]===' '?'·':c}</span>`;else if(i===v.length)h+=`<span class="c">${c}</span>`;else h+=c}
+ $('txt').innerHTML=h;const c=$('txt').querySelector('.c');if(c){const b=$('box'),r=c.offsetTop-b.clientHeight/2;if(Math.abs(b.scrollTop-r)>40)b.scrollTop=Math.max(0,r)}
+ $('progBar').style.width=(v.length/t.length*100)+'%'}
+$('inp').addEventListener('input',()=>{if(!G||G.over)return;let v=norm($('inp').value).replace(/\n/g,'');
+ if(v.length>G.target.length)v=v.slice(0,G.target.length);if(v!==$('inp').value)$('inp').value=v;
+ if(!G.started&&v.length){G.started=true;G.t0=performance.now();$('tip').hidden=true}
+ if(v.length>G.prev.length){for(let i=G.prev.length;i<v.length;i++){G.keys++;if(v[i]!==G.target[i]){G.errs++;sfx('bad')}else sfx('key')}}
+ G.prev=v;render();stats();
+ if(v.length===G.target.length&&v===G.target){G.doneChars+=v.length;G.prev='';if(!G.limit)finish(true);else{sfx('ok');load()}}});
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+function correctNow(){let n=0;for(let i=0;i<G.prev.length;i++)if(G.prev[i]===G.target[i])n++;return G.doneChars+n}
+function elapsed(){return G.started?(performance.now()-G.t0)/1000:0}
+function stats(){const s=Math.max(elapsed(),.5);$('wpm').textContent=Math.round(correctNow()/5/(s/60));$('acc').textContent=G.keys?Math.round((G.keys-G.errs)/G.keys*100)+'%':'100%'}
+function loop(){requestAnimationFrame(loop);if(!G||G.over||!G.started||$('play').hidden)return;const s=elapsed();
+ if(G.limit){const l=Math.max(0,G.limit-s);$('time').textContent=l.toFixed(1);if(!l)return finish(true)}else $('time').textContent=s.toFixed(1);
+ if((s*10|0)%5===0)stats()}
+loop();
+function finish(done,quit){if(!G||G.over)return;G.over=true;$('inp').blur();
+ const s=G.limit&&done?G.limit:Math.max(elapsed(),.5),c=correctNow(),wpm=Math.round(c/5/(s/60)),raw=Math.round(G.keys/5/(s/60)),acc=G.keys?Math.round((G.keys-G.errs)/G.keys*100):0;
+ const k='best_'+bkey(),prev=store.get(k,null),rec=!quit&&done&&G.keys>0&&(prev==null||wpm>prev);if(rec)store.set(k,wpm);
+ $('rTitle').textContent=quit?'You fled the castle':rec?'A new record':'The night is over';
+ $('rSub').textContent=G.limit?`${G.limit}-second sprint · ${DIFFS.find(d=>d[0]===cfg.diff)[1]}`:`${G.src} · ${DIFFS.find(d=>d[0]===cfg.diff)[1]}`;
+ $('rWpm').textContent=wpm;$('rAcc').textContent=acc+'%';$('rTime').textContent=s.toFixed(1)+'s';$('rRaw').textContent=raw;
+ $('rKeys').textContent=`${G.keys} keystrokes, ${G.errs} mistakes, ${c} correct characters.`+(prev!=null&&!rec?` Your best here is ${prev} WPM.`:'');
+ sfx(rec?'win':quit?'over':'ok');show('res')}
+$('quit').onclick=()=>finish(false,true);
+$('again').onclick=()=>{sfx('tick');start()};$('home').onclick=()=>{renderMenu();show('menu')};
+$('start').onclick=()=>{sfx('tick');start()};
+skin();renderMenu();
+}
+</script>
+</body>
+</html>

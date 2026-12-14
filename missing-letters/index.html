@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missing Letters</title>
+<meta name="claude:search" content="A spelling game where players fill in the missing letters of a word, or spell the whole word after hearing it read aloud. Four difficulty levels, three game modes (laid back, sudden death, speed run), switchable color themes and retro sound effects. Similar to a spelling bee or vocabulary drill app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
+body,body[data-skin=lagoon]{--bg:#0e6e7a;--card:#fdfaf3;--ink:#fff;--cink:#16323a;--acc:#ff6b4a;--soft:#cfe9ea;--ok:#1f9d6b;--bad:#e2413b;--tile:#e7f4f4}
+body[data-skin=mono]{--bg:#fff;--card:#fff;--ink:#000;--cink:#000;--acc:#000;--soft:#ddd;--ok:#000;--bad:#000;--tile:#f2f2f2}
+body[data-skin=midnight]{--bg:#12122a;--card:#1f1f44;--ink:#e9e9ff;--cink:#e9e9ff;--acc:#ffd166;--soft:#34346a;--ok:#5be3a2;--bad:#ff6b81;--tile:#2a2a58}
+body[data-skin=pocket]{--bg:#8bac0f;--card:#9bbc0f;--ink:#0f380f;--cink:#0f380f;--acc:#306230;--soft:#7a9c0c;--ok:#0f380f;--bad:#0f380f;--tile:#8bac0f}
+body[data-skin=sunrise]{--bg:#ffb347;--card:#fff8ec;--ink:#3a1c00;--cink:#3a1c00;--acc:#d6336c;--soft:#ffe1b8;--ok:#2b8a3e;--bad:#c92a2a;--tile:#fff0d6}
+body[data-skin=grape]{--bg:#5b2a86;--card:#f6efff;--ink:#fff;--cink:#2d0f4a;--acc:#00c2a8;--soft:#e0cffa;--ok:#0b8f7a;--bad:#d6336c;--tile:#ece0fb}
+h1,h2,.f{font-family:Fredoka,Nunito,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-skin="lagoon">
+
+<style>
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:760px;margin:0 auto;padding:18px 16px 8px}
+header h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:0;flex:1 1 220px}
+header small{display:block;font:700 13px Nunito,sans-serif;opacity:.8}
+.hb{min-height:44px;border-radius:12px;border:2px solid currentColor;background:transparent;padding:0 12px}
+</style>
+<header>
+  <h1>Missing Letters<small>Sea Lily Games</small></h1>
+  <label class="sr" for="skin" hidden>Theme</label>
+  <select id="skin" class="hb" aria-label="Theme">
+    <option value="lagoon">Lagoon</option><option value="mono">Black &amp; white</option><option value="midnight">Midnight</option>
+    <option value="pocket">Pocket</option><option value="sunrise">Sunrise</option><option value="grape">Grape</option>
+  </select>
+  <button id="mute" class="hb" aria-pressed="false">Sound on</button>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:8px 16px 40px}
+.card{background:var(--card);color:var(--cink);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 10px 0 rgba(0,0,0,.18)}
+body[data-skin=mono] .card{border:3px solid #000;box-shadow:8px 8px 0 #000}
+.grp{margin:0 0 20px}
+.grp h2{font-size:19px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--soft);background:var(--tile);font-weight:800;text-align:left}
+.chip span{display:block;font-weight:500;font-size:13px;opacity:.8}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+body[data-skin=pocket] .chip[aria-pressed=true],body[data-skin=midnight] .chip[aria-pressed=true]{color:var(--card)}
+.big{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:600 22px Fredoka,sans-serif}
+body[data-skin=pocket] .big,body[data-skin=midnight] .big{color:var(--card)}
+.note{font-size:14px;opacity:.8;margin:10px 0 0}
+#best{font-weight:800}
+</style>
+<main>
+<section id="menu" class="card">
+  <div class="grp"><h2>Level</h2><div class="chips" id="levels"></div></div>
+  <div class="grp"><h2>Style</h2><div class="chips" id="styles"></div></div>
+  <div class="grp"><h2>Mode</h2><div class="chips" id="modes"></div></div>
+  <button class="big" id="start">Start</button>
+  <p class="note">Best for this setup: <span id="best">none yet</span></p>
+  <p class="note" id="ttsnote" hidden>This browser can't read words aloud, so Spelling bee is off. Missing letters still works.</p>
+</section>
+
+<style>
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:800}
+.bar b{font:600 24px Fredoka,sans-serif;display:block;line-height:1}
+.bar div{min-width:70px}
+.word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 18px}
+.t{width:clamp(30px,8.4vw,52px);height:clamp(42px,11vw,66px);display:grid;place-items:center;border-radius:10px;background:var(--tile);font:600 clamp(24px,7vw,40px) Fredoka,sans-serif;text-transform:lowercase}
+.t.b{border:3px dashed var(--acc);background:transparent}
+.t.b.cur{border-style:solid;animation:pulse 1s infinite}
+.t.g{background:var(--ok);color:#fff}
+.t.x{background:var(--bad);color:#fff}
+@keyframes pulse{50%{transform:translateY(-3px)}}
+.clue{text-align:center;font-size:19px;margin:0 0 16px;min-height:1.5em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+.tool{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--soft);background:var(--tile);font-weight:800}
+form{display:flex;gap:8px}
+#ans{flex:1;min-height:56px;border-radius:14px;border:3px solid var(--soft);background:#fff;color:#111;padding:0 14px;font:600 24px Fredoka,sans-serif;letter-spacing:.08em}
+form .big{width:auto;padding:0 22px}
+.fb{text-align:center;font-weight:800;min-height:1.6em;margin:12px 0 0}
+#timer{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-bottom:14px}
+#timer i{display:block;height:100%;background:var(--acc);width:100%}
+</style>
+<section id="play" class="card" hidden>
+  <div class="bar">
+    <div>Word<b id="sNum">1</b></div><div>Score<b id="sScore">0</b></div><div>Streak<b id="sStreak">0</b></div><div id="sTimeBox">Time<b id="sTime">0.0</b></div>
+    <button class="tool" id="quit">Quit</button>
+  </div>
+  <div id="timer"><i></i></div>
+  <div class="word" id="word" aria-live="polite"></div>
+  <p class="clue" id="clue"></p>
+  <div class="tools">
+    <button class="tool" id="sayW">Hear word</button>
+    <button class="tool" id="sayS">Hear sentence</button>
+    <button class="tool" id="hint">Hint (3)</button>
+  </div>
+  <form id="f" autocomplete="off">
+    <input id="ans" aria-label="Your letters" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+    <button class="big" id="go">Check</button>
+  </form>
+  <p class="fb" id="fb" role="status"></p>
+</section>
+
+<style>
+#res h2{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0 0 6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stats div{background:var(--tile);border-radius:14px;padding:12px;text-align:center;font-weight:800}
+.stats b{display:block;font:600 30px Fredoka,sans-serif}
+.missed{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.missed li{background:var(--tile);border-radius:10px;padding:4px 10px;font:600 20px Fredoka,sans-serif}
+.missed u{color:var(--bad);text-decoration-thickness:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .big{flex:1 1 180px}
+.ghost{background:transparent;color:var(--cink);border:3px solid var(--soft)}
+</style>
+<section id="res" class="card" hidden>
+  <h2 id="rTitle">Nice spelling!</h2>
+  <p id="rSub"></p>
+  <div class="stats"><div>Score<b id="rScore">0</b></div><div>Accuracy<b id="rAcc">0%</b></div><div>Best streak<b id="rStreak">0</b></div></div>
+  <h3 id="mHead">Words to practice</h3>
+  <ul class="missed" id="missed"></ul>
+  <div class="row"><button class="big" id="again">Play again</button><button class="big ghost" id="home">Menu</button></div>
+</section>
+</main>
+
+<script>
+{
+const RAW={
+easy:`be[c]a[u]se|I stayed inside ___ it was raining.
+fr[ie]nd|My best ___ sits next to me at lunch.
+p[eo]ple|Lots of ___ came to the parade.
+s[ai]d|She ___ hello to everyone.
+ag[ai]n|Can you play that song ___?
+c[ou]ld|I wish I ___ fly like a bird.
+[w]rite|Please ___ your name at the top.
+[k]now|Do you ___ the answer?
+la[ugh]|That joke made me ___ out loud.
+wh[e]re|___ did I leave my shoes?
+th[ei]r|The kids rode ___ bikes to the park.
+sc[h]ool|The bus takes us to ___ every morning.
+b[ui]ld|Let's ___ a fort out of pillows.
+[h]our|The movie lasts about one ___.
+ni[gh]t|The stars come out at ___.
+ha[pp]y|The puppy looks so ___ today.
+li[tt]le|A ___ mouse ran under the table.
+pr[e]tty|The garden looks ___ in spring.
+of[t]en|We ___ go swimming in summer.
+ans[w]er|Raise your hand to ___ the question.
+clim[b]|Cats like to ___ trees.
+w[a]nt|Do you ___ some juice?`,
+medium:`nec[e]s[s]ary|Bring only what is ___ for the trip.
+sep[a]rate|Keep the eggs ___ from the flour.
+defin[i]tely|I will ___ be there on time.
+rec[ei]ve|Did you ___ my letter?
+bel[ie]ve|I ___ you can win the race.
+w[ei]rd|That was a ___ dream about talking toast.
+cal[e]nd[a]r|Mark the date on the ___.
+to[m]o[rr]ow|We leave for the beach ___.
+a[cc]id[e]nt|Spilling the paint was an ___.
+beg[i]n[n]ing|The ___ of the book was exciting.
+ar[gu]ment|The twins had an ___ over the remote.
+bus[i]ness|She runs a small baking ___.
+for[ei]gn|He speaks a ___ language.
+Feb[r]uary|Valentine's Day is in ___.
+We[dn]esday|The day after Tuesday is ___.
+lib[r]ary|I borrowed three books from the ___.
+gover[n]ment|The ___ builds roads and schools.
+b[eau]tiful|What a ___ sunset!
+ex[c]ited|I'm so ___ for my birthday.
+d[i]sa[pp]ear|Watch the magician make the coin ___.
+rest[au]rant|We ate dinner at a new ___.
+qu[ie]t|Please be ___ in the library.
+wh[e]ther|I can't decide ___ to go or stay.`,
+hard:`a[cc]o[mm]odate|The hotel can ___ forty guests.
+emba[rr]a[ss]|Please don't ___ me in front of my friends.
+o[cc]a[s]ion|A wedding is a special ___.
+re[c]o[mm]end|Can you ___ a good book?
+consc[ie]ntious|A ___ worker checks every detail.
+misch[ie]v[ou]s|The ___ kitten knocked over the vase.
+priv[i]l[e]ge|It's a ___ to meet you.
+m[ai]nt[e]nance|The car needs regular ___.
+ha[r]a[ss]|Please don't ___ the ducks.
+r[h]yt[h]m|Clap along to the ___ of the drums.
+pers[e]v[e]rance|It took ___ to finish the marathon.
+mi[ll]e[nn]ium|A ___ is a thousand years.
+con[sc]ious|He was ___ of someone watching him.
+hum[o]rous|She told a ___ story about her cat.
+occu[rr][e]nce|Rain is a common ___ here in spring.
+pron[u]nciation|Her French ___ is excellent.
+s[ie]ge|The castle held out during a long ___.
+ind[e]p[e]nd[e]nt|After moving out, she felt ___.
+th[o]rou[gh]|Give the floor a ___ cleaning.
+refe[rr]ed|She ___ me to a great mechanic.`,
+expert:`conn[o]i[ss]eur|A coffee ___ can taste the difference.
+entr[e]pr[e]n[eu]r|The ___ started her company in a garage.
+sacr[i]l[e]gious|Putting pineapple on that pizza felt ___ to him.
+l[ieu]tenant|The ___ gave orders to the troops.
+phar[ao]h|The ___ ruled ancient Egypt.
+bur[eau]cracy|Too much ___ slowed the project down.
+[m]nemonic|"Every good boy does fine" is a ___ for music notes.
+onomatop[oe]ia|"Buzz" and "sizzle" are examples of ___.
+a[cq]uiesce|After a long debate, he chose to ___.
+b[ou]rg[eoi]s|The ___ lifestyle included summer homes.
+super[s]ede|The new rule will ___ the old one.
+idiosyn[c]r[a]sy|Humming while typing is her little ___.
+min[u]scule|There was a ___ crumb on the plate.
+play[wr]ight|Shakespeare was a famous ___.
+li[q]u[e]fy|Heat will ___ the butter.
+indisp[e]ns[a]ble|A good map is ___ on a hike.
+Ren[ai]ss[a]nce|The ___ was a time of great art in Europe.`};
+const parse=l=>{const[w,s]=l.split('|');let word='',bl=[],on=false;for(const c of w){if(c==='[')on=true;else if(c===']')on=false;else{if(on)bl.push(word.length);word+=c}}return{word,bl,s}};
+const WORDS={};for(const k in RAW)WORDS[k]=RAW[k].split('\n').map(parse);
+
+const LEVELS=[['easy','Easy','Everyday words'],['medium','Medium','Common trouble words'],['hard','Hard','Double letters & silent ones'],['expert','Expert','Spelling-bee finals']];
+const STYLES=[['missing','Missing letters','Fill in the tricky part'],['bee','Spelling bee','Hear it, spell all of it']];
+const MODES=[['laid','Laid back','20 words, no clock, 3 hints'],['sudden','Sudden death','20s a word, one miss ends it'],['speed','Speed run','15 words, +5s per miss']];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('ml_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ml_'+k,JSON.stringify(v))}catch(e){}}};
+const cfg=Object.assign({level:'easy',style:'missing',mode:'laid',skin:'lagoon',mute:false},store.get('cfg',{}));
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+if(!TTS){cfg.style='missing';$('ttsnote').hidden=false;$('sayW').hidden=$('sayS').hidden=true}
+
+function chips(el,list,key){$(el).innerHTML=list.map(([v,t,d])=>`<button class="chip" data-v="${v}" aria-pressed="${cfg[key]===v}" ${key==='style'&&v==='bee'&&!TTS?'disabled':''}>${t}<span>${d}</span></button>`).join('');
+ $(el).onclick=e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;cfg[key]=b.dataset.v;save();renderMenu();sfx('tick')}}
+function renderMenu(){chips('levels',LEVELS,'level');chips('styles',STYLES,'style');chips('modes',MODES,'mode');const b=store.get('best_'+key(),null);$('best').textContent=b==null?'none yet':(cfg.mode==='speed'?b.toFixed(1)+'s':b+(cfg.mode==='sudden'?' in a row':' / 20'))}
+const key=()=>cfg.level+'_'+cfg.style+'_'+cfg.mode;
+function save(){store.set('cfg',cfg)}
+function skin(){document.body.dataset.skin=cfg.skin;$('skin').value=cfg.skin;$('mute').textContent=cfg.mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',cfg.mute)}
+$('skin').onchange=e=>{cfg.skin=e.target.value;save();skin()};
+$('mute').onclick=()=>{cfg.mute=!cfg.mute;save();skin();sfx('tick')};
+
+// --- chiptune sfx (synthesized, no files) ---
+let ac=null;
+function sfx(n){if(cfg.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const seq={tick:[[880,.04]],ok:[[660,.07],[990,.11]],bad:[[180,.12],[140,.18]],win:[[523,.09],[659,.09],[784,.09],[1047,.22]],over:[[392,.14],[330,.14],[262,.3]],hint:[[1200,.05],[1500,.05]]}[n];
+ let t=ac.currentTime;for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=n==='bad'?'sawtooth':'square';o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
+
+// --- speech ---
+let voice=null;
+function pickVoice(){const v=speechSynthesis.getVoices();voice=v.find(x=>/^en-US/i.test(x.lang)&&/natural|google|samantha|aria|jenny/i.test(x.name))||v.find(x=>/^en-US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
+if(TTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t,rate=.8){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=rate;u.lang='en-US';if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+
+// --- game ---
+let G=null,raf=0;
+const shuffle=a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id){for(const s of['menu','play','res'])$(s).hidden=s!==id}
+function start(){G={deck:shuffle(WORDS[cfg.level]),i:-1,n:0,score:0,streak:0,best:0,tries:0,missed:[],hints:3,t0:performance.now(),pen:0,over:false};
+ $('sTimeBox').hidden=cfg.mode==='laid';$('timer').hidden=cfg.mode!=='sudden';$('hint').hidden=cfg.mode!=='laid';
+ show('play');next()}
+function cur(){return G.deck[G.i%G.deck.length]}
+function blanks(w){return cfg.style==='bee'?[...w.word].map((_,i)=>i):w.bl}
+function next(){G.i++;G.n++;if(G.i&&G.i%G.deck.length===0)G.deck=shuffle(G.deck);
+ const total=cfg.mode==='speed'?15:cfg.mode==='laid'?20:Infinity;if(G.n>total)return finish(true);
+ G.w=cur();G.b=blanks(G.w);G.locked=false;G.shown=new Set();G.wt=performance.now();
+ $('ans').value='';$('ans').maxLength=G.b.length;$('fb').textContent='';$('go').textContent='Check';
+ $('clue').textContent=G.w.s;draw();updateBar();
+ if(cfg.style==='bee')say(G.w.word);
+ $('hint').textContent=`Hint (${G.hints})`;$('hint').disabled=!G.hints;
+ if(!matchMedia('(pointer:coarse)').matches)$('ans').focus();else $('ans').focus({preventScroll:true})}
+function draw(state){const typed=$('ans').value.toLowerCase().replace(/[^a-z]/g,'');const w=G.w.word;let k=0;
+ $('word').innerHTML=[...w].map((c,i)=>{const isB=G.b.includes(i);if(!isB)return`<span class="t">${c}</span>`;
+  const idx=G.b.indexOf(i);let ch=G.shown.has(i)?c:(typed[idx]||'');
+  let cls='t b';if(state){cls='t '+(state==='ok'||((typed[idx]||'')===c.toLowerCase())?'g':'x');ch=c}else if(idx===typed.length)cls+=' cur';
+  return`<span class="${cls}">${ch}</span>`}).join('')}
+function updateBar(){$('sNum').textContent=G.n;$('sScore').textContent=G.score;$('sStreak').textContent=G.streak}
+function expected(){return G.b.map(i=>G.w.word[i]).join('').toLowerCase()}
+function check(){if(G.locked){next();return}
+ const v=$('ans').value.toLowerCase().replace(/[^a-z]/g,'');if(!v)return;
+ G.tries++;G.locked=true;const right=v===expected();
+ if(right){G.score++;G.streak++;G.best=Math.max(G.best,G.streak);sfx('ok');$('fb').textContent=['Correct!','Nailed it!','Spot on!','Perfect!'][Math.random()*4|0];draw('ok')}
+ else{G.streak=0;G.missed.push(G.w);sfx('bad');draw('bad');$('fb').textContent='The word is “'+G.w.word+'”';say(G.w.word);
+  if(cfg.mode==='speed')G.pen+=5;
+  if(cfg.mode==='sudden'){updateBar();return setTimeout(()=>finish(false),1400)}}
+ updateBar();$('go').textContent='Next';
+ if(cfg.mode!=='laid'&&right)setTimeout(()=>{if(G&&G.locked&&!G.over)next()},650)}
+$('f').onsubmit=e=>{e.preventDefault();check()};
+$('ans').oninput=()=>{if(G.locked)return;const el=$('ans');el.value=el.value.replace(/[^a-zA-Z]/g,'');draw()};
+$('sayW').onclick=()=>say(G.w.word);
+$('sayS').onclick=()=>say(G.w.s.replace('___',G.w.word),.9);
+$('hint').onclick=()=>{if(!G.hints||G.locked)return;const typed=$('ans').value;const pos=G.b[typed.length];if(pos==null)return;G.hints--;
+ $('ans').value=typed+G.w.word[pos];sfx('hint');draw();$('hint').textContent=`Hint (${G.hints})`;$('hint').disabled=!G.hints;$('ans').focus()};
+$('quit').onclick=()=>finish(false,true);
+
+function loop(){raf=requestAnimationFrame(loop);if(!G||G.over||$('play').hidden)return;const now=performance.now();
+ if(cfg.mode==='speed')$('sTime').textContent=((now-G.t0)/1000+G.pen).toFixed(1);
+ if(cfg.mode==='sudden'){const left=Math.max(0,20-(now-G.wt)/1000);$('sTime').textContent=left.toFixed(1);$('timer').firstElementChild.style.width=(left/20*100)+'%';
+  if(!left&&!G.locked){G.locked=true;G.streak=0;G.missed.push(G.w);sfx('bad');draw('bad');$('fb').textContent='Time! The word is “'+G.w.word+'”';say(G.w.word);setTimeout(()=>finish(false),1400)}}}
+loop();
+
+function finish(done,quit){if(!G||G.over)return;G.over=true;if(TTS)speechSynthesis.cancel();
+ const time=(performance.now()-G.t0)/1000+G.pen;const k='best_'+key();const prev=store.get(k,null);let rec=false;
+ if(!quit){if(cfg.mode==='speed'&&done){if(prev==null||time<prev){store.set(k,time);rec=true}}
+  else if(cfg.mode==='sudden'){if(prev==null||G.score>prev){store.set(k,G.score);rec=G.score>0}}
+  else if(cfg.mode==='laid'&&done){if(prev==null||G.score>prev){store.set(k,G.score);rec=true}}}
+ $('rTitle').textContent=rec?'New best!':quit?'Game ended':cfg.mode==='sudden'?'Game over':G.score===G.tries?'Perfect round!':'Nice spelling!';
+ $('rSub').textContent=cfg.mode==='speed'&&done?`Finished 15 words in ${time.toFixed(1)}s (${G.pen}s of penalties).`:cfg.mode==='sudden'?`${G.score} in a row before the miss.`:`${LEVELS.find(l=>l[0]===cfg.level)[1]} · ${STYLES.find(s=>s[0]===cfg.style)[1]}`;
+ $('rScore').textContent=G.score;$('rAcc').textContent=G.tries?Math.round(G.score/G.tries*100)+'%':'–';$('rStreak').textContent=G.best;
+ const seen=new Set();const miss=G.missed.filter(w=>!seen.has(w.word)&&seen.add(w.word));
+ $('mHead').hidden=!miss.length;$('missed').innerHTML=miss.map(w=>'<li>'+[...w.word].map((c,i)=>w.bl.includes(i)?`<u>${c}</u>`:c).join('')+'</li>').join('');
+ sfx(rec||G.score===G.tries&&G.tries?'win':'over');show('res')}
+$('again').onclick=start;$('home').onclick=()=>{renderMenu();show('menu')};
+$('start').onclick=()=>{sfx('tick');start()};
+skin();renderMenu();
+}
+</script>
+</body>
+</html>

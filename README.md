@@ -1,6 +1,6 @@
 # Sea Lily Games
 
-Small browser games. They run on iPhone, Android and Windows in any modern browser.
+A whole sea of games to check out! Free browser games from Sea Lily Games. They run on iPhone, Android and Windows in any modern browser.
 
 | Game | What it is |
 | --- | --- |
@@ -8,16 +8,16 @@ Small browser games. They run on iPhone, Android and Windows in any modern brows
 | [THAT Game Quote Game](that-game-quote-game/) | Guess who said a video game quote, which game it's from, or the missing word. Laid back, Timed and Speed run modes, 10 themes, chiptune music, and secrets on the controller icon. |
 | [Night Typist](night-typist/) | Typing speed trainer using passages from Bram Stoker's *Dracula*, or any text you paste in. |
 | [Missing Letters](missing-letters/) | Spelling game: fill in the tricky letters, or hear a word and spell all of it. |
-| [Snake](snake/) | Eat, grow, don’t bite your tail. Classic Game Boy green. |
-| [2048](2048/) | Slide and merge the tiles to reach 2048. |
+| [Sea Serpent](snake/) | Steer a glowing sea serpent through the reef. Gobble pearls, grow longer. |
+| [Tide Pool 2048](2048/) | Merge sea creatures from 🦐 shrimp up to the 🐋 whale. |
 | [Reef Dash](reef-dash/) | Tap to swim a clownfish through the coral. |
-| [Brick Breaker](brick-breaker/) | Neon paddle, bouncing ball, levels of bricks. |
-| [Whack-a-Mole](whack-a-mole/) | 30 seconds. Bop moles, grab gold, dodge bombs. |
+| [Coral Breaker](brick-breaker/) | Bounce a pearl off your clam and break the coral reef. |
+| [Whack-a-Crab](whack-a-mole/) | Bop crabs on the beach. Gold ones count extra. Spare the pufferfish! |
 | [Memory Match](memory-match/) | Flip cards and find the sea-creature pairs. |
-| [Simon Says](simon-says/) | Repeat the lights. The pattern keeps growing. |
-| [Word of the Day](word-of-the-day/) | Guess the five-letter word in six tries. New daily. |
-| [Minesweeper](minesweeper/) | Clear the field without touching a mine. |
-| [Sudoku](sudoku/) | Fresh puzzles, one solution, notes and hints. |
+| [Shell Says](simon-says/) | Watch the seashells glow and sing, then repeat the pattern. |
+| [Daily Catch](word-of-the-day/) | Reel in the five-letter word of the day in six tries. |
+| [Sea Mines](minesweeper/) | Sweep the seabed for naval mines and mark them with buoys. |
+| [Sudoku Shores](sudoku/) | Fresh beach-side Sudoku with one solution, notes and hints. |
 
 ## Play
 

@@ -1,11 +1,11 @@
 {
-  "name": "Whack-a-Mole",
-  "short_name": "Whack-a-Mole",
+  "name": "Whack-a-Crab",
+  "short_name": "Whack-a-Crab",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#7cc95b",
-  "theme_color": "#7cc95b",
+  "background_color": "#7fd3e0",
+  "theme_color": "#7fd3e0",
   "icons": [
     {
       "src": "icon-192.png",

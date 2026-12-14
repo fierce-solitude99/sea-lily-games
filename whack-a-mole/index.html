@@ -3,39 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#7cc95b">
-<title>Whack-a-Mole</title>
+<meta name="theme-color" content="#7fd3e0">
+<title>Whack-a-Crab</title>
 <!-- app icon -->
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Whack-a-Mole">
+<meta name="apple-mobile-web-app-title" content="Whack-a-Crab">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- /app icon -->
-<meta name="description" content="Bop the moles as they pop up. Golden moles are worth more; don't hit the bombs. 30-second rounds.">
+<meta name="description" content="Bop the crabs as they pop out of the sand. Golden crabs are worth more; don't bop the pufferfish. 30-second rounds.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#7cc95b;color:#2b1d12;font:600 16px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#f2dcae;color:#3b2a14;font:600 16px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid #2b1d12;outline-offset:2px}
 [hidden]{display:none!important}
-.wrap{height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#a6e07f,#7cc95b 60%)}
+.wrap{height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#7fd3e0 0,#bfeaf0 16%,#f6e5bf 30%,#f2dcae 100%)}
 .top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center}
 .top a{color:#2b1d12;text-decoration:none}
 .sb{min-height:40px;padding:0 12px;border-radius:20px;background:rgba(255,255,255,.4);font-size:14px}
-h1{margin:0;font-size:clamp(34px,10vw,48px);line-height:1;color:#fff;text-shadow:3px 3px 0 #4a8a2f}
+h1{margin:0;font-size:clamp(34px,10vw,48px);line-height:1;color:#fff;text-shadow:3px 3px 0 #0e8ca3}
 .hud{width:100%;max-width:520px;display:flex;justify-content:space-between;gap:8px}
 .hud div{flex:1;background:rgba(255,255,255,.55);border-radius:14px;padding:6px 10px;text-align:center}
 .hud small{display:block;font-size:12px;opacity:.7}.hud b{font-size:24px;font-variant-numeric:tabular-nums}
-.bar{width:100%;max-width:520px;height:10px;border-radius:5px;background:rgba(0,0,0,.15);overflow:hidden}.bar i{display:block;height:100%;background:#ffd166;width:100%}
+.bar{width:100%;max-width:520px;height:10px;border-radius:5px;background:rgba(0,0,0,.15);overflow:hidden}.bar i{display:block;height:100%;background:#0e8ca3;width:100%}
 .field{position:relative;width:min(94vw,58vh,520px);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,3vw,18px)}
 .hole{position:relative;aspect-ratio:1;overflow:hidden;border-radius:50% 50% 18px 18px;cursor:pointer}
-.hole::before{content:"";position:absolute;left:8%;right:8%;bottom:6%;height:30%;border-radius:50%;background:#3b2a1a;box-shadow:inset 0 6px 0 #22170d}
-.hole::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:16%;border-radius:0 0 50% 50%/0 0 100% 100%;background:#8a6239;z-index:3}
+.hole::before{content:"";position:absolute;left:8%;right:8%;bottom:6%;height:30%;border-radius:50%;background:#8a6a3f;box-shadow:inset 0 6px 0 #5e4524}
+.hole::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:16%;border-radius:0 0 50% 50%/0 0 100% 100%;background:#e3c58e;z-index:3}
 .m{position:absolute;left:18%;width:64%;bottom:-70%;transition:bottom .12s ease-out;z-index:2;pointer-events:none}
 .hole.up .m{bottom:20%}
 .hole.hit .m{transition:bottom .2s ease-in;bottom:-70%}
@@ -44,7 +44,7 @@ h1{margin:0;font-size:clamp(34px,10vw,48px);line-height:1;color:#fff;text-shadow
 .pop.neg{color:#ff6b6b}
 @keyframes rise{to{transform:translate(-50%,-50px);opacity:0}}
 .ov{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(43,29,18,.35);z-index:10}
-.card{background:#fffaf0;border-radius:22px;padding:22px 24px;text-align:center;max-width:320px;box-shadow:0 10px 0 #4a8a2f}
+.card{background:#fffaf0;border-radius:22px;padding:22px 24px;text-align:center;max-width:320px;box-shadow:0 10px 0 #0e8ca3}
 .card h2{margin:0 0 8px;font-size:32px;color:#e8673c}
 .card p{margin:0 0 16px;font-weight:500}
 .go{min-height:52px;padding:0 28px;border-radius:26px;background:#e8673c;color:#fff;font-size:20px;font-weight:700;box-shadow:0 5px 0 #b44a24}
@@ -57,12 +57,12 @@ h1{margin:0;font-size:clamp(34px,10vw,48px);line-height:1;color:#fff;text-shadow
 <body>
 <div class="wrap">
   <div class="top"><a href="../">← Sea Lily Games</a><button class="sb" id="snd" aria-pressed="true">Sound on</button></div>
-  <h1>Whack-a-Mole</h1>
+  <h1>Whack-a-Crab</h1>
   <div class="hud"><div><small>SCORE</small><b id="sc">0</b></div><div><small>TIME</small><b id="tm">30</b></div><div><small>BEST</small><b id="bs">0</b></div></div>
   <div class="bar"><i id="tb"></i></div>
   <div class="field" id="field"></div>
 </div>
-<div class="ov" id="ov"><div class="card"><h2 id="ovT">Whack-a-Mole!</h2><p id="ovP">Tap the moles before they hide. You have 30 seconds.</p>
+<div class="ov" id="ov"><div class="card"><h2 id="ovT">Whack-a-Crab!</h2><p id="ovP">Tap the crabs before they scuttle back into the sand. You have 30 seconds. Leave the pufferfish alone!</p>
   <div class="legend"><div><span id="lgM"></span>+1</div><div><span id="lgG"></span>+5</div><div><span id="lgB"></span>−5</div></div>
   <button class="go" id="go">Start</button></div></div>
 <script>
@@ -75,8 +75,8 @@ $('snd').onclick=()=>{sound=!sound;store.set('sl.sound',sound);snd()};snd();
 function beep(seq,type='square',vol=.06){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let t=ac.currentTime;
  for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
 
-const mole=(body,belly)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="62" rx="40" ry="42" fill="${body}"/><ellipse cx="50" cy="74" rx="24" ry="24" fill="${belly}"/><circle cx="35" cy="46" r="6" fill="#1a120b"/><circle cx="65" cy="46" r="6" fill="#1a120b"/><circle cx="37" cy="44" r="2" fill="#fff"/><circle cx="67" cy="44" r="2" fill="#fff"/><ellipse cx="50" cy="58" rx="9" ry="7" fill="#ff8fab"/><rect x="45" y="64" width="4" height="6" fill="#fff"/><rect x="51" y="64" width="4" height="6" fill="#fff"/><path d="M28 60h-14M28 64h-13M72 60h14M72 64h13" stroke="#1a120b" stroke-width="2"/></svg>`;
-const SVG={m:mole('#8a5a3b','#c79a72'),g:mole('#f2b705','#ffe38a'),b:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="62" r="34" fill="#2b2b33"/><rect x="42" y="22" width="16" height="14" rx="3" fill="#555"/><path d="M50 22q6-14 18-10" stroke="#8a6239" stroke-width="4" fill="none"/><circle cx="70" cy="11" r="6" fill="#ffb703"/><circle cx="70" cy="11" r="3" fill="#fff"/><circle cx="38" cy="52" r="7" fill="rgba(255,255,255,.25)"/></svg>`};
+const crab=(shell,claw)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 40q-12-16 2-26q4 10 12 8q-2 10-14 18zM82 40q12-16-2-26q-4 10-12 8q2 10 14 18z" fill="${claw}"/><path d="M26 44l-8 6M74 44l8 6" stroke="${claw}" stroke-width="6" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="34" ry="26" fill="${shell}"/><ellipse cx="50" cy="60" rx="24" ry="12" fill="rgba(255,255,255,.22)"/><path d="M40 42v-12M60 42v-12" stroke="${shell}" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="28" r="7" fill="#fff"/><circle cx="60" cy="28" r="7" fill="#fff"/><circle cx="41" cy="29" r="3.5" fill="#1a120b"/><circle cx="61" cy="29" r="3.5" fill="#1a120b"/><path d="M42 74q8 6 16 0" stroke="#1a120b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const SVG={m:crab('#ff6b4a','#e2412b'),g:crab('#f2b705','#d99a00'),b:`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#c9a227" stroke-width="4" stroke-linecap="round">${Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;return`<path d="M${50+Math.cos(a)*30} ${60+Math.sin(a)*30}L${50+Math.cos(a)*42} ${60+Math.sin(a)*42}"/>`}).join('')}</g><circle cx="50" cy="60" r="32" fill="#ffd84d"/><ellipse cx="50" cy="72" rx="22" ry="14" fill="#fff3c4"/><circle cx="38" cy="52" r="7" fill="#fff"/><circle cx="62" cy="52" r="7" fill="#fff"/><circle cx="39" cy="53" r="3.5" fill="#1a120b"/><circle cx="61" cy="53" r="3.5" fill="#1a120b"/><ellipse cx="50" cy="68" rx="6" ry="4" fill="#e85d00"/><path d="M30 40l8 4M70 40l-8 4" stroke="#1a120b" stroke-width="3" stroke-linecap="round"/></svg>`};
 $('lgM').innerHTML=SVG.m;$('lgG').innerHTML=SVG.g;$('lgB').innerHTML=SVG.b;
 const F=$('field');F.innerHTML=Array.from({length:9},(_,i)=>`<button class="hole" data-i="${i}" aria-label="Hole ${i+1}"><div class="m"></div></button>`).join('');
 const holes=[...F.children];

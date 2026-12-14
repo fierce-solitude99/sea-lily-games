@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#9bbc0f">
-<title>Snake</title>
+<meta name="theme-color" content="#062a3a">
+<title>Sea Serpent</title>
 <!-- app icon -->
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Snake">
+<meta name="apple-mobile-web-app-title" content="Sea Serpent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- /app icon -->
-<meta name="description" content="Classic Snake in Game Boy green. Swipe or use the arrow keys, eat apples, don't bite yourself.">
+<meta name="description" content="Snake under the sea: steer a glowing sea serpent through the reef, gobble pearls and grow. Swipe or use the arrow keys.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{--l:#9bbc0f;--m:#8bac0f;--d:#306230;--x:#0f380f}
+:root{--l:#062a3a;--m:#0e5a72;--d:#021620;--x:#e6fbff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--l);color:var(--x);font:12px/1.6 'Press Start 2P',ui-monospace,monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -31,7 +31,7 @@ h1{margin:0;font-size:clamp(22px,7vw,32px);letter-spacing:2px}
 .hud{width:100%;max-width:520px;display:flex;justify-content:space-between;font-size:12px}
 .board{position:relative;width:min(92vw,62vh,520px);aspect-ratio:1;border:4px solid var(--x);background:var(--m);box-shadow:6px 6px 0 var(--d)}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-.ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(155,188,15,.88);padding:16px}
+.ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(6,42,58,.9);padding:16px}
 .ov b{display:block;font-size:clamp(18px,6vw,26px);margin-bottom:14px}
 .ov p{margin:0 0 16px;line-height:1.9}
 .go{min-height:48px;padding:0 18px;background:var(--x);color:var(--l);border:0;font-size:12px;box-shadow:4px 4px 0 var(--d)}
@@ -47,10 +47,10 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <body>
 <div class="wrap">
   <div class="top"><a href="../">← Sea Lily Games</a><button class="sb" id="snd" aria-pressed="true">Sound on</button></div>
-  <h1>SNAKE</h1>
+  <h1>SEA SERPENT</h1>
   <div class="hud"><span>SCORE <b id="sc">0</b></span><span>BEST <b id="bs">0</b></span></div>
   <div class="board" id="board"><canvas id="cv"></canvas>
-    <div class="ov" id="ov"><div><b id="ovT">SNAKE</b><p id="ovP">Eat the apples.<br>Don't hit the walls<br>or your own tail.</p><button class="go" id="goBtn">START</button></div></div>
+    <div class="ov" id="ov"><div><b id="ovT">SEA SERPENT</b><p id="ovP">Gobble the pearls.<br>Don't hit the reef walls<br>or your own tail.</p><button class="go" id="goBtn">START</button></div></div>
   </div>
   <div class="pad" aria-label="Direction pad"><span></span><button data-d="0,-1" aria-label="Up">▲</button><span></span><button data-d="-1,0" aria-label="Left">◀</button><button data-d="0,1" aria-label="Down">▼</button><button data-d="1,0" aria-label="Right">▶</button></div>
 </div>
@@ -89,13 +89,14 @@ document.querySelectorAll('.pad button').forEach(b=>b.addEventListener('pointerd
 let sx=0,sy=0;$('board').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
 $('board').addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy))});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-function draw(){if(!snake)return;c.fillStyle='#8bac0f';c.fillRect(0,0,cv.width,cv.height);
- c.fillStyle='rgba(48,98,48,.12)';for(let y=0;y<N;y++)for(let x=(y%2);x<N;x+=2)c.fillRect(x*px,y*px,px,px);
+function draw(){if(!snake)return;const bg=c.createLinearGradient(0,0,0,cv.height);bg.addColorStop(0,'#0e6e7a');bg.addColorStop(1,'#073b52');c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);
+ c.fillStyle='rgba(255,255,255,.035)';for(let y=0;y<N;y++)for(let x=(y%2);x<N;x+=2)c.fillRect(x*px,y*px,px,px);
+ c.fillStyle='rgba(217,183,121,.35)';c.fillRect(0,cv.height-px*.35,cv.width,px*.35);
  const g=Math.max(1,px*.1);
  // apple
- c.fillStyle='#0f380f';c.fillRect(food.x*px+px*.2,food.y*px+px*.3,px*.6,px*.55);c.fillRect(food.x*px+px*.3,food.y*px+px*.2,px*.4,px*.75);c.fillStyle='#306230';c.fillRect(food.x*px+px*.5,food.y*px+px*.05,px*.15,px*.25);
- snake.forEach((s,i)=>{c.fillStyle=i===0?'#0f380f':(i%2?'#306230':'#0f380f');c.fillRect(s.x*px+g,s.y*px+g,px-2*g,px-2*g)});
- const h=snake[0];c.fillStyle='#9bbc0f';const ex=dir.x,ey=dir.y,cx=h.x*px+px/2,cy=h.y*px+px/2,o=px*.18,e=Math.max(2,px*.14);
+ {const fx=food.x*px+px/2,fy=food.y*px+px/2;c.fillStyle='#ffd6e3';c.beginPath();c.ellipse(fx,fy+px*.12,px*.42,px*.22,0,0,7);c.fill();c.fillStyle='#fdfaf3';c.shadowColor='#fff';c.shadowBlur=px*.5;c.beginPath();c.arc(fx,fy-px*.02,px*.26,0,7);c.fill();c.shadowBlur=0;c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(fx-px*.08,fy-px*.1,px*.07,0,7);c.fill()}
+ snake.forEach((s,i)=>{c.fillStyle=i===0?'#7fffe0':(i%2?'#2fae8f':'#5bf0c8');const r=px*.32;c.beginPath();c.roundRect?c.roundRect(s.x*px+g,s.y*px+g,px-2*g,px-2*g,r):c.rect(s.x*px+g,s.y*px+g,px-2*g,px-2*g);c.fill();if(i&&i%3===0){c.fillStyle='rgba(3,32,58,.35)';c.beginPath();c.arc(s.x*px+px/2,s.y*px+px/2,px*.12,0,7);c.fill()}});
+ const h=snake[0];c.fillStyle='#03203a';const ex=dir.x,ey=dir.y,cx=h.x*px+px/2,cy=h.y*px+px/2,o=px*.18,e=Math.max(2,px*.14);
  c.fillRect(cx+ex*o-ey*o-e/2,cy+ey*o-ex*o-e/2,e,e);c.fillRect(cx+ex*o+ey*o-e/2,cy+ey*o+ex*o-e/2,e,e)}
 addEventListener('resize',size);reset();size();
 }

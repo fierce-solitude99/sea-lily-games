@@ -1,11 +1,11 @@
 {
-  "name": "Brick Breaker",
-  "short_name": "Bricks",
+  "name": "Coral Breaker",
+  "short_name": "Coral Breaker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#1b0f33",
-  "theme_color": "#1b0f33",
+  "background_color": "#062a3a",
+  "theme_color": "#062a3a",
   "icons": [
     {
       "src": "icon-192.png",

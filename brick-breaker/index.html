@@ -3,38 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1b0f33">
-<title>Brick Breaker</title>
+<meta name="theme-color" content="#062a3a">
+<title>Coral Breaker</title>
 <!-- app icon -->
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Bricks">
+<meta name="apple-mobile-web-app-title" content="Coral Breaker">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- /app icon -->
-<meta name="description" content="Neon brick breaker: bounce the ball off your paddle and smash every brick. Drag, mouse or arrow keys.">
+<meta name="description" content="Brick breaker under the sea: bounce a pearl off your clam and break every coral. Drag, mouse or arrow keys.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Nunito:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#1b0f33;color:#fef6ff;font:700 15px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#062a3a;color:#e6fbff;font:700 15px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
 :focus-visible{outline:3px solid #3ad8ff;outline-offset:2px}
 .wrap{height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));gap:8px}
 .top{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center}
-.top a{color:#b9a6e0;text-decoration:none}
-.sb{min-height:40px;padding:0 12px;border-radius:20px;border:2px solid #b9a6e0;background:none;font-size:14px}
-.hud{width:100%;max-width:480px;display:flex;justify-content:space-between;font:900 14px Orbitron,sans-serif;letter-spacing:1px;color:#3ad8ff}
+.top a{color:#9fd3df;text-decoration:none}
+.sb{min-height:40px;padding:0 12px;border-radius:20px;border:2px solid #7fe3f0;background:none;font-size:14px}
+.hud{width:100%;max-width:480px;display:flex;justify-content:space-between;font:900 14px Nunito,sans-serif;letter-spacing:.5px;color:#7fe3f0}
 .hud b{color:#fef6ff}
 .stage{position:relative;flex:1;width:100%;max-width:480px;min-height:0;display:flex;align-items:center;justify-content:center}
-canvas{display:block;border:3px solid #ff4fd8;border-radius:12px;box-shadow:0 0 24px rgba(255,79,216,.45);background:#120a24;touch-action:none}
+canvas{display:block;border:3px solid #7fe3f0;border-radius:14px;box-shadow:0 0 24px rgba(127,227,240,.35);background:linear-gradient(#0e6e7a,#05263d);touch-action:none}
 .ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
-.card{background:rgba(27,15,51,.9);border:2px solid #3ad8ff;border-radius:16px;padding:22px 24px;max-width:300px;box-shadow:0 0 30px rgba(58,216,255,.35)}
-.card h1{margin:0 0 8px;font:900 28px/1.1 Orbitron,sans-serif;color:#ff4fd8}
-.card p{margin:0 0 16px;color:#d9ccf2}
-.go{min-height:50px;padding:0 26px;border-radius:12px;background:#ff4fd8;color:#1b0f33;font:900 16px Orbitron,sans-serif;letter-spacing:1px}
+.card{background:rgba(6,42,58,.92);border:2px solid #7fe3f0;border-radius:16px;padding:22px 24px;max-width:300px;box-shadow:0 0 30px rgba(58,216,255,.35)}
+.card h1{margin:0 0 8px;font:900 28px/1.1 Nunito,sans-serif;color:#ff8fab}
+.card p{margin:0 0 16px;color:#cfe9f3}
+.go{min-height:50px;padding:0 26px;border-radius:25px;background:#ff8fab;color:#062a3a;font:900 16px Nunito,sans-serif;letter-spacing:1px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -44,7 +44,7 @@ canvas{display:block;border:3px solid #ff4fd8;border-radius:12px;box-shadow:0 0 
   <div class="top"><a href="../">← Sea Lily Games</a><button class="sb" id="snd" aria-pressed="true">Sound on</button></div>
   <div class="hud"><span>SCORE <b id="sc">0</b></span><span>LEVEL <b id="lv">1</b></span><span>LIVES <b id="li">3</b></span><span>BEST <b id="bs">0</b></span></div>
   <div class="stage" id="stage"><canvas id="cv" aria-label="Brick Breaker. Drag or use arrow keys to move the paddle; tap or Space to launch."></canvas>
-    <div class="ov" id="ov"><div class="card"><h1 id="ovT">BRICK BREAKER</h1><p id="ovP">Drag or use the arrow keys to move.<br>Tap or press Space to launch the ball.</p><button class="go" id="go">PLAY</button></div></div>
+    <div class="ov" id="ov"><div class="card"><h1 id="ovT">CORAL BREAKER</h1><p id="ovP">Drag or use the arrow keys to move your clam.<br>Tap or press Space to launch the pearl.</p><button class="go" id="go">PLAY</button></div></div>
   </div>
 </div>
 <script>
@@ -58,7 +58,7 @@ function beep(seq,type='square',vol=.05){if(!sound)return;try{ac=ac||new(window.
  for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
 
 const LW=360,LH=540,COLS=8,BW=40,BH=16,BG=4,TOP=60;
-const ROWC=['#ff4fd8','#ff6b6b','#ffb84f','#ffe66b','#5bf08f','#3ad8ff','#8f7bff'];
+const ROWC=['#ff6f91','#ff8fab','#ffb4a3','#ffd166','#c9a7ff','#5bf0c8','#7fe3f0'];
 const cv=$('cv'),c=cv.getContext('2d');let sc=1;
 function size(){const r=$('stage').getBoundingClientRect();sc=Math.min((r.width-6)/LW,(r.height-6)/LH);const d=Math.min(2,devicePixelRatio||1);
  cv.style.width=LW*sc+'px';cv.style.height=LH*sc+'px';cv.width=LW*sc*d;cv.height=LH*sc*d;c.setTransform(sc*d,0,0,sc*d,0,0)}
@@ -98,12 +98,13 @@ function stepBall(dt){const b=ball;b.x+=b.vx*dt;b.y+=b.vy*dt;
 function gameOver(){state='over';const rec=score>best;if(rec){best=score;store.set('brick.best',best);$('bs').textContent=best}
  $('ovT').textContent=rec?'NEW BEST!':'GAME OVER';$('ovP').innerHTML=`Score <b>${score}</b> · Level <b>${level}</b>`;$('go').textContent='PLAY AGAIN';$('ov').hidden=false;$('go').focus()}
 function draw(){c.clearRect(0,0,LW,LH);
- c.strokeStyle='rgba(185,166,224,.08)';c.lineWidth=1;for(let y=0;y<LH;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(LW,y);c.stroke()}
+ c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;for(let i=0;i<14;i++){const bx=(i*67)%LW,by=LH-((performance.now()/40+i*53)%LH);c.beginPath();c.arc(bx+Math.sin(by/30)*6,by,2+i%3,0,7);c.stroke()}
+ c.fillStyle='rgba(217,183,121,.5)';c.beginPath();c.moveTo(0,LH);for(let x=0;x<=LW;x+=20)c.lineTo(x,LH-8-Math.sin(x/37)*4);c.lineTo(LW,LH);c.fill();
  for(const k of bricks){if(k.hp<=0)continue;c.fillStyle=k.c;c.shadowColor=k.c;c.shadowBlur=8;rr(k.x,k.y,k.w,k.h,4);c.fill();c.shadowBlur=0;
-  if(k.hp>1){c.strokeStyle='#fff';c.lineWidth=2;rr(k.x+3,k.y+3,k.w-6,k.h-6,3);c.stroke()}c.fillStyle='rgba(255,255,255,.25)';c.fillRect(k.x+4,k.y+3,k.w-8,3)}
+  if(k.hp>1){c.strokeStyle='#fff';c.lineWidth=2;rr(k.x+3,k.y+3,k.w-6,k.h-6,3);c.stroke()}c.fillStyle='rgba(255,255,255,.35)';for(let d=0;d<4;d++){c.beginPath();c.arc(k.x+6+d*(k.w-12)/3,k.y+k.h*.5+(d%2?2:-2),2,0,7);c.fill()}}
  for(const p of parts){c.globalAlpha=p.t*2;c.fillStyle=p.col;c.fillRect(p.x-2,p.y-2,4,4)}c.globalAlpha=1;
- c.fillStyle='#3ad8ff';c.shadowColor='#3ad8ff';c.shadowBlur=12;rr(pad.x-pad.w/2,pad.y-pad.h/2,pad.w,pad.h,5);c.fill();
- c.fillStyle='#fff';c.shadowColor='#fff';c.beginPath();c.arc(ball.x,ball.y,ball.r,0,7);c.fill();c.shadowBlur=0;
+ c.shadowBlur=0;c.fillStyle='#e8c99a';c.beginPath();c.ellipse(pad.x,pad.y+1,pad.w/2,pad.h*.85,0,0,Math.PI);c.fill();c.fillStyle='#f6e2bd';c.beginPath();c.ellipse(pad.x,pad.y,pad.w/2,pad.h*.6,0,Math.PI,0);c.fill();c.strokeStyle='rgba(140,100,60,.5)';c.lineWidth=1.5;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(pad.x,pad.y+3);c.lineTo(pad.x+k*pad.w*.18,pad.y-pad.h*.45);c.stroke()}
+ c.fillStyle='#fdfaf3';c.shadowColor='#fff';c.shadowBlur=12;c.beginPath();c.arc(ball.x,ball.y,ball.r,0,7);c.fill();c.shadowBlur=0;c.fillStyle='#ffd6e3';c.beginPath();c.arc(ball.x-2,ball.y-2,2,0,7);c.fill();
  if(state==='run'&&ball.stuck){c.fillStyle='rgba(254,246,255,.7)';c.font='700 14px Nunito,sans-serif';c.textAlign='center';c.fillText('Tap or press Space to launch',LW/2,LH*.62)}}
 function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(frame)}

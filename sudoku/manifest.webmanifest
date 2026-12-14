@@ -1,11 +1,11 @@
 {
-  "name": "Sudoku",
+  "name": "Sudoku Shores",
   "short_name": "Sudoku",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f4ee",
-  "theme_color": "#f7f4ee",
+  "background_color": "#bfeaf0",
+  "theme_color": "#bfeaf0",
   "icons": [
     {
       "src": "icon-192.png",

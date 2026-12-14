@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#008080">
-<title>Minesweeper</title>
+<meta name="theme-color" content="#062a3a">
+<title>Sea Mines</title>
 <!-- app icon -->
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Minesweeper">
+<meta name="apple-mobile-web-app-title" content="Sea Mines">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- /app icon -->
-<meta name="description" content="Classic Minesweeper: clear the board without hitting a mine. Three sizes, flags, chording and best times.">
+<meta name="description" content="Minesweeper on the seabed: sweep the reef for naval mines and mark them with buoys. Three sizes, chording and best times.">
 <style>
-:root{--face:#c0c0c0;--hi:#fff;--lo:#808080;--dk:#000}
+:root{--face:#9fc9d6;--hi:#d8f1f7;--lo:#4f8597;--dk:#000}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%;background:#008080;color:#000;font:700 15px/1.3 Tahoma,Verdana,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{margin:0;min-height:100%;background:linear-gradient(#0b4f6c,#03203a) fixed;color:#062a3a;font:700 15px/1.3 Tahoma,Verdana,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px dotted #000;outline-offset:1px}
 [hidden]{display:none!important}
@@ -27,21 +27,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top a{color:#fff;text-decoration:none}
 .sb{min-height:38px;padding:0 10px;background:var(--face);border:2px outset #fff;font-size:13px}
 .win{background:var(--face);border:3px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:2px 2px 0 #000;max-width:100%}
-.title{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:4px 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.title{background:linear-gradient(90deg,#03203a,#0e8ca3);color:#fff;padding:4px 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
 .menu{display:flex;gap:4px;padding:6px 6px 0;flex-wrap:wrap}
 .menu button{min-height:36px;padding:0 10px;background:var(--face);border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);font-size:13px}
 .menu button[aria-pressed=true]{border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:#b0b0b0}
 .inner{padding:8px}
 .bar{display:flex;justify-content:space-between;align-items:center;padding:5px 6px;border:3px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);margin-bottom:8px;gap:6px}
-.lcd{background:#000;color:#f00;font:700 26px/1 "Courier New",monospace;padding:2px 5px;min-width:62px;text-align:right;letter-spacing:1px}
+.lcd{background:#021a12;color:#5bf0c8;text-shadow:0 0 6px #5bf0c8;font:700 26px/1 "Courier New",monospace;padding:2px 5px;min-width:62px;text-align:right;letter-spacing:1px}
 .face{width:44px;height:44px;font-size:24px;line-height:1;background:var(--face);border:3px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);padding:0}
 .face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
 .flagbtn{min-height:40px;padding:0 8px;background:var(--face);border:3px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);font-size:13px}
 .flagbtn[aria-pressed=true]{border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:#ffe08a}
 .scroller{overflow:auto;max-width:calc(100vw - 30px);border:3px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
 .board{display:grid;touch-action:manipulation}
-.c{width:var(--s);height:var(--s);padding:0;border:3px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);background:var(--face);font:900 calc(var(--s) * .55)/1 Tahoma,Verdana,sans-serif;display:grid;place-items:center}
-.c.o{border:1px solid #7b7b7b;border-width:0 1px 1px 0;background:#c6c6c6}
+.c{width:var(--s);height:var(--s);padding:0;border:3px solid;border-color:#9ee6f5 #1c6680 #1c6680 #9ee6f5;background:#3aa6c9;font:900 calc(var(--s) * .55)/1 Tahoma,Verdana,sans-serif;display:grid;place-items:center}
+.c.o{border:1px solid #c7b07c;border-width:0 1px 1px 0;background:#ead7aa}
+.c svg{width:72%;height:72%;display:block}
 .c.boom{background:#f00}
 .n1{color:#0000ff}.n2{color:#008000}.n3{color:#ff0000}.n4{color:#000080}.n5{color:#800000}.n6{color:#008080}.n7{color:#000}.n8{color:#808080}
 .help{color:#fff;font-weight:400;font-size:13px;text-align:center;max-width:520px;margin:0;opacity:.9}
@@ -53,15 +54,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="wrap">
   <div class="top"><a href="../">← Sea Lily Games</a><button class="sb" id="snd" aria-pressed="true">Sound on</button></div>
   <div class="win">
-    <div class="title"><span>Minesweeper</span><span aria-hidden="true">_ □ ×</span></div>
+    <div class="title"><span>Sea Mines · sonar</span><span aria-hidden="true">_ □ ×</span></div>
     <div class="menu" role="group" aria-label="Difficulty"><button data-l="beginner">Beginner</button><button data-l="intermediate">Intermediate</button><button data-l="expert">Expert</button></div>
     <div class="inner">
-      <div class="bar"><div class="lcd" id="mines" aria-label="Mines left">010</div><button class="flagbtn" id="flagMode" aria-pressed="false">⛏ Dig</button><button class="face" id="face" aria-label="New game">🙂</button><div class="lcd" id="time" aria-label="Seconds">000</div></div>
+      <div class="bar"><div class="lcd" id="mines" aria-label="Mines left">010</div><button class="flagbtn" id="flagMode" aria-pressed="false">⛏ Sweep</button><button class="face" id="face" aria-label="New game">🐠</button><div class="lcd" id="time" aria-label="Seconds">000</div></div>
       <div class="scroller"><div class="board" id="board" role="grid" aria-label="Minefield"></div></div>
       <div class="best" id="best"></div>
     </div>
   </div>
-  <p class="help">Tap to dig. Long-press, right-click, or switch to 🚩 Flag mode to mark a mine. Tap a number whose mines are all flagged to clear around it.</p>
+  <p class="help">Tap to sweep a tile. Long-press, right-click, or switch to Buoy mode to mark a mine. Tap a number whose mines are all flagged to clear around it.</p>
 </div>
 <script>
 {
@@ -73,12 +74,14 @@ $('snd').onclick=()=>{sound=!sound;store.set('sl.sound',sound);snd()};snd();
 function beep(seq,type='square',vol=.05){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let t=ac.currentTime;
  for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
 
+const MINE='<svg viewBox="0 0 20 20" aria-hidden="true"><g stroke="#1b1b22" stroke-width="2.2" stroke-linecap="round"><path d="M10 1.5v17M1.5 10h17M4 4l12 12M16 4L4 16"/></g><circle cx="10" cy="10" r="6.2" fill="#2b2b33"/><circle cx="7.8" cy="7.8" r="1.7" fill="#fff" opacity=".85"/></svg>';
+const BUOY='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v5" stroke="#333" stroke-width="1.6"/><circle cx="10" cy="2.6" r="1.6" fill="#ffd166"/><path d="M6 7h8l2 8.5H4z" fill="#e2412b"/><path d="M5.1 10.6h9.8l.6 2.5H4.5z" fill="#fff"/><path d="M1.5 17.5q4.2-2.2 8.5 0t8.5 0" stroke="#1f88c9" stroke-width="1.8" fill="none"/></svg>';
 const LV={beginner:{w:9,h:9,m:10},intermediate:{w:16,h:16,m:40},expert:{w:16,h:30,m:99}};
 let lvl=store.get('ms.level','beginner'),W,H,M,cells,state,opened,flags,t0,timer,flagMode=false;
 const idx=(x,y)=>y*W+x,nb=i=>{const x=i%W,y=i/W|0,r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<W&&b<H)r.push(idx(a,b))}return r};
 const pad3=n=>(n<0?'-'+String(-n).padStart(2,'0'):String(Math.min(999,n)).padStart(3,'0'));
 function newGame(){({w:W,h:H,m:M}=LV[lvl]);document.querySelectorAll('.menu button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lvl));
- cells=Array.from({length:W*H},()=>({mine:false,n:0,open:false,flag:false}));state='ready';opened=0;flags=0;clearInterval(timer);$('time').textContent='000';$('mines').textContent=pad3(M);$('face').textContent='🙂';
+ cells=Array.from({length:W*H},()=>({mine:false,n:0,open:false,flag:false}));state='ready';opened=0;flags=0;clearInterval(timer);$('time').textContent='000';$('mines').textContent=pad3(M);$('face').textContent='🐠';
  const avail=Math.min(innerWidth-40,560),s=Math.max(26,Math.min(36,Math.floor(avail/W)));const B=$('board');B.style.setProperty('--s',s+'px');B.style.gridTemplateColumns=`repeat(${W},${s}px)`;
  B.innerHTML=cells.map((_,i)=>`<button class="c" data-i="${i}" aria-label="Hidden"></button>`).join('');
  const b=store.get('ms.best.'+lvl,null);$('best').textContent=b?`Best time (${lvl}): ${b}s`:`No best time yet for ${lvl}.`}
@@ -86,8 +89,8 @@ function plant(safe){const ban=new Set([safe,...nb(safe)]);let placed=0;while(pl
  cells.forEach((c,i)=>c.n=nb(i).filter(j=>cells[j].mine).length)}
 function el(i){return $('board').children[i]}
 function draw(i){const c=cells[i],e=el(i);e.className='c'+(c.open?' o':'');e.textContent='';e.removeAttribute('style');
- if(c.open){if(c.mine){e.textContent='💣';e.setAttribute('aria-label','Mine')}else if(c.n){e.textContent=c.n;e.classList.add('n'+c.n);e.setAttribute('aria-label',c.n+' mines nearby')}else e.setAttribute('aria-label','Empty')}
- else if(c.flag){e.textContent='🚩';e.setAttribute('aria-label','Flagged')}else e.setAttribute('aria-label','Hidden')}
+ if(c.open){if(c.mine){e.innerHTML=MINE;e.setAttribute('aria-label','Mine')}else if(c.n){e.textContent=c.n;e.classList.add('n'+c.n);e.setAttribute('aria-label',c.n+' mines nearby')}else e.setAttribute('aria-label','Empty')}
+ else if(c.flag){e.innerHTML=BUOY;e.setAttribute('aria-label','Flagged')}else e.setAttribute('aria-label','Hidden')}
 function open(i){const c=cells[i];if(c.open||c.flag)return;
  if(state==='ready'){plant(i);state='play';t0=performance.now();timer=setInterval(()=>$('time').textContent=pad3(Math.floor((performance.now()-t0)/1000)),250)}
  if(c.mine){c.open=true;lose(i);return}
@@ -95,9 +98,9 @@ function open(i){const c=cells[i];if(c.open||c.flag)return;
  if(opened===W*H-M)win()}
 function chord(i){const c=cells[i];if(!c.open||!c.n)return;const ns=nb(i);if(ns.filter(j=>cells[j].flag).length!==c.n)return;let any=false;for(const j of ns)if(!cells[j].open&&!cells[j].flag){any=true;open(j);if(state!=='play')return}if(any)beep([[500,.03]],'square',.03)}
 function toggleFlag(i){const c=cells[i];if(c.open||state==='won'||state==='lost')return;c.flag=!c.flag;flags+=c.flag?1:-1;$('mines').textContent=pad3(M-flags);draw(i);beep([[c.flag?900:600,.04]],'square',.04);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
-function lose(i){state='lost';clearInterval(timer);$('face').textContent='😵';beep([[160,.2],[90,.45]],'sawtooth',.07);try{navigator.vibrate&&navigator.vibrate([80,60,120])}catch(e){}
- cells.forEach((c,j)=>{if(c.mine&&!c.flag){c.open=true;draw(j)}else if(c.flag&&!c.mine){const e=el(j);e.textContent='❌'}});el(i).classList.add('boom')}
-function win(){state='won';clearInterval(timer);$('face').textContent='😎';const t=Math.max(1,Math.floor((performance.now()-t0)/1000));
+function lose(i){state='lost';clearInterval(timer);$('face').textContent='🦑';beep([[160,.2],[90,.45]],'sawtooth',.07);try{navigator.vibrate&&navigator.vibrate([80,60,120])}catch(e){}
+ cells.forEach((c,j)=>{if(c.mine&&!c.flag){c.open=true;draw(j)}else if(c.flag&&!c.mine){const e=el(j);e.innerHTML='<span style="color:#d6336c;font-weight:900">✕</span>'}});el(i).classList.add('boom')}
+function win(){state='won';clearInterval(timer);$('face').textContent='🐬';const t=Math.max(1,Math.floor((performance.now()-t0)/1000));
  cells.forEach((c,j)=>{if(c.mine&&!c.flag){c.flag=true;draw(j)}});$('mines').textContent='000';beep([[523,.1],[659,.1],[784,.1],[1047,.25]]);
  const b=store.get('ms.best.'+lvl,null);if(!b||t<b){store.set('ms.best.'+lvl,t);$('best').textContent=`New best time (${lvl}): ${t}s!`}else $('best').textContent=`Cleared in ${t}s. Best: ${b}s`}
 // input: tap, long-press, right-click
@@ -107,14 +110,14 @@ B.addEventListener('contextmenu',e=>e.preventDefault());
 B.addEventListener('pointerdown',e=>{const c=e.target.closest('.c');if(!c||state==='won'||state==='lost')return;const i=+c.dataset.i;
  if(e.button===2){toggleFlag(i);return}
  {pressI=i;longFired=false;clearTimeout(pressT);pressT=setTimeout(()=>{longFired=true;if(!cells[i].open)toggleFlag(i)},420)}
- if(!cells[i].open)$('face').textContent='😮'});
-B.addEventListener('pointerup',e=>{clearTimeout(pressT);if(state==='play'||state==='ready')$('face').textContent='🙂';const c=e.target.closest('.c');if(!c||e.button===2)return;const i=+c.dataset.i;if(longFired||i!==pressI)return;act(i)});
+ if(!cells[i].open)$('face').textContent='🐡'});
+B.addEventListener('pointerup',e=>{clearTimeout(pressT);if(state==='play'||state==='ready')$('face').textContent='🐠';const c=e.target.closest('.c');if(!c||e.button===2)return;const i=+c.dataset.i;if(longFired||i!==pressI)return;act(i)});
 B.addEventListener('pointerleave',()=>clearTimeout(pressT));B.addEventListener('pointercancel',()=>clearTimeout(pressT));
 B.addEventListener('keydown',e=>{const c=e.target.closest('.c');if(!c)return;const i=+c.dataset.i,x=i%W,y=i/W|0;let n=-1;
  if(e.key==='ArrowLeft'&&x>0)n=i-1;if(e.key==='ArrowRight'&&x<W-1)n=i+1;if(e.key==='ArrowUp'&&y>0)n=i-W;if(e.key==='ArrowDown'&&y<H-1)n=i+W;
  if(n>=0){e.preventDefault();el(n).focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();act(i)}else if(e.key==='f'||e.key==='F'){toggleFlag(i)}});
 function act(i){if(state==='won'||state==='lost')return;const c=cells[i];if(c.open){chord(i);return}if(flagMode)toggleFlag(i);else if(!c.flag){open(i);if(state==='play')beep([[420,.02]],'square',.02)}}
-$('flagMode').onclick=()=>{flagMode=!flagMode;$('flagMode').setAttribute('aria-pressed',flagMode);$('flagMode').textContent=flagMode?'🚩 Flag':'⛏ Dig'};
+$('flagMode').onclick=()=>{flagMode=!flagMode;$('flagMode').setAttribute('aria-pressed',flagMode);$('flagMode').textContent=flagMode?'⚑ Buoy':'⛏ Sweep'};
 $('face').onclick=newGame;
 document.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>{lvl=b.dataset.l;store.set('ms.level',lvl);newGame()});
 newGame();

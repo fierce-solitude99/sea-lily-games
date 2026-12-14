@@ -1,11 +1,11 @@
 {
-  "name": "Simon Says",
-  "short_name": "Simon Says",
+  "name": "Shell Says",
+  "short_name": "Shell Says",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#16161d",
-  "theme_color": "#16161d",
+  "background_color": "#062a3a",
+  "theme_color": "#062a3a",
   "icons": [
     {
       "src": "icon-192.png",

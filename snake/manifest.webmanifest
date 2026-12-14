@@ -1,11 +1,11 @@
 {
-  "name": "Snake",
-  "short_name": "Snake",
+  "name": "Sea Serpent",
+  "short_name": "Sea Serpent",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#9bbc0f",
-  "theme_color": "#9bbc0f",
+  "background_color": "#062a3a",
+  "theme_color": "#062a3a",
   "icons": [
     {
       "src": "icon-192.png",

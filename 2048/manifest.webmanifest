@@ -1,11 +1,11 @@
 {
-  "name": "2048",
-  "short_name": "2048",
+  "name": "Tide Pool 2048",
+  "short_name": "Tide Pool",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fdf3e3",
-  "theme_color": "#fdf3e3",
+  "background_color": "#dff3f5",
+  "theme_color": "#dff3f5",
   "icons": [
     {
       "src": "icon-192.png",

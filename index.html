@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- /app icon -->
-<meta name="description" content="Three free little browser games from Sea Lily Games: a video game quote quiz, a Dracula typing trainer and a spelling game.">
+<meta name="description" content="Free little browser games from Sea Lily Games: a video game quote quiz, typing and spelling games, plus Snake, 2048, Sudoku, Minesweeper, a daily word game and more.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@700;800&family=IM+Fell+English+SC&family=Courier+Prime:wght@400;700&family=Fredoka:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -41,7 +41,7 @@ a{color:inherit}
 <header class="hero">
   <canvas id="sea" aria-hidden="true"></canvas>
   <h1 aria-label="Sea Lily Games" id="title"></h1>
-  <p>Three little games. Free, right in your browser.</p>
+  <p>Thirteen little games. Free, right in your browser.</p>
   <a class="dive" href="#games">Pick a game <span aria-hidden="true">↓</span></a>
 </header>
 
@@ -79,12 +79,12 @@ main{background:var(--deep);padding:56px 16px 24px}
 .m{background:#fdfaf3;color:#16323a}
 .m .art{background:#0e6e7a}
 .m .tiles{display:flex;gap:clamp(3px,1vw,6px);flex-wrap:wrap;justify-content:center;padding:0 12px}
-.m .t{width:clamp(28px,8.4vw,40px);height:clamp(42px,11vw,54px);display:grid;place-items:center;border-radius:10px;background:#e7f4f4;color:#16323a;font:600 30px Fredoka,sans-serif}
+.m .t{width:clamp(26px,8vw,34px);height:clamp(38px,10.5vw,46px);display:grid;place-items:center;border-radius:10px;background:#e7f4f4;color:#16323a;font:600 26px Fredoka,sans-serif}
 .m .t.b{background:transparent;border:3px dashed #ffb4a3;color:#fff}
 .m .t.b.f{background:#1f9d6b;border:0;color:#fff;animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
 @keyframes pop{from{transform:scale(.5)}}
 .m .say{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#fdfaf3;color:#16323a;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap}
-.m h2{font:600 30px Fredoka,sans-serif}
+.m h2{font:600 26px Fredoka,sans-serif}
 .m .go{background:#d9432a;color:#fff;border-radius:16px;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
 </style>
 <main id="games">
@@ -103,6 +103,18 @@ main{background:var(--deep);padding:56px 16px 24px}
   </a>
 </div>
 </main>
+<style>
+.more{background:var(--deep);padding:8px 16px 40px}
+.more h2{max-width:1180px;margin:0 auto 18px;font:900 clamp(28px,6vw,40px)/1.1 Nunito,sans-serif;color:#fff}
+.mgrid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.mg{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:rgba(255,255,255,.06);text-decoration:none;color:#fff;transition:background .15s,transform .15s}
+.mg:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+.mg img{width:72px;height:72px;border-radius:17px;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.mg b{display:block;font-size:19px;line-height:1.2}
+.mg em{display:inline-block;font-style:normal;font-size:12px;font-weight:800;color:#03203a;background:var(--blush);border-radius:10px;padding:1px 8px;margin:3px 0}
+.mg small{display:block;font-size:14px;line-height:1.35;color:#b9d6e0}
+</style>
+<section class="more" aria-labelledby="moreH"><h2 id="moreH">More games</h2><div class="mgrid"><a class="mg" href="snake/"><img src="snake/icon-192.png" alt="" width="72" height="72" loading="lazy"><span><b>Snake</b><em>Arcade</em><small>Eat, grow, don’t bite your tail. Classic Game Boy green.</small></span></a><a class="mg" href="2048/"><img src="2048/icon-192.png" alt="" width="72" height="72" loading="lazy"><span><b>2048</b><em>Puzzle</em><small>Slide and merge the tiles to reach 2048.</small></span></a><a class="mg" href="reef-dash/"><img src="reef-dash/icon-192.png" alt="" width="72" height="72" loading="lazy"><span><b>Reef Dash</b><em>Arcade</em><small>Tap to swim a clownfish through the coral.</small></span></a><a class="mg" href="brick-breaker/"><img src="brick-breaker/icon-192.png" alt="" width="72" height="72" loading="lazy"><span><b>Brick Breaker</b><em>Arcade</em><small>Neon paddle, bouncing ball, levels of bricks.</small></span></a><a class="mg" href="whack-a-mole/"><img src="whack-a-mole/icon-192.png" alt="" width="72" height="72" loading="lazy"><span><b>Whack-a-Mole</b><em>Arcade</em><small>30 seconds. Bop moles, grab gold, dodge bombs.</small></span></a><a class="mg" href="memory-match/"><img src="memory-match/icon-192.png" alt="" width="72" height="72" loading="lazy"><span><b>Memory Match</b><em>Brain</em><small>Flip cards and find the sea-creature pairs.</small></span></a><a class="mg" href="simon-says/"><img src="simon-says/icon-192.png" alt="" width="72" height="72" loading="lazy"><span><b>Simon Says</b><em>Brain</em><small>Repeat the lights. The pattern keeps growing.</small></span></a><a class="mg" href="word-of-the-day/"><img src="word-of-the-day/icon-192.png" alt="" width="72" height="72" loading="lazy"><span><b>Word of the Day</b><em>Brain</em><small>Guess the five-letter word in six tries. New daily.</small></span></a><a class="mg" href="minesweeper/"><img src="minesweeper/icon-192.png" alt="" width="72" height="72" loading="lazy"><span><b>Minesweeper</b><em>Puzzle</em><small>Clear the field without touching a mine.</small></span></a><a class="mg" href="sudoku/"><img src="sudoku/icon-192.png" alt="" width="72" height="72" loading="lazy"><span><b>Sudoku</b><em>Puzzle</em><small>Fresh puzzles, one solution, notes and hints.</small></span></a></div></section>
 
 <style>
 footer{background:var(--deep);padding:28px 16px 48px;text-align:center;color:#9fc3cf;font-size:15px}

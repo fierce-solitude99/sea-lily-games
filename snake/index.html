@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#9bbc0f">
+<title>Snake</title>
+<meta name="description" content="Classic Snake in Game Boy green. Swipe or use the arrow keys, eat apples, don't bite yourself.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--l:#9bbc0f;--m:#8bac0f;--d:#306230;--x:#0f380f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--l);color:var(--x);font:12px/1.6 'Press Start 2P',ui-monospace,monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--x);outline-offset:2px}
+.wrap{height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));gap:12px}
+.top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top a{color:var(--x);text-decoration:none;font-size:10px}
+.sb{min-height:40px;padding:0 10px;background:var(--m);border:3px solid var(--x);font-size:10px}
+h1{margin:0;font-size:clamp(22px,7vw,32px);letter-spacing:2px}
+.hud{width:100%;max-width:520px;display:flex;justify-content:space-between;font-size:12px}
+.board{position:relative;width:min(92vw,62vh,520px);aspect-ratio:1;border:4px solid var(--x);background:var(--m);box-shadow:6px 6px 0 var(--d)}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(155,188,15,.88);padding:16px}
+.ov b{display:block;font-size:clamp(18px,6vw,26px);margin-bottom:14px}
+.ov p{margin:0 0 16px;line-height:1.9}
+.go{min-height:48px;padding:0 18px;background:var(--x);color:var(--l);border:0;font-size:12px;box-shadow:4px 4px 0 var(--d)}
+.go:active{transform:translate(4px,4px);box-shadow:none}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:6px}
+.pad button{background:var(--m);border:3px solid var(--x);font-size:16px;box-shadow:3px 3px 0 var(--d)}
+.pad button:active{transform:translate(3px,3px);box-shadow:none}
+@media (hover:hover) and (pointer:fine){.pad{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">← Sea Lily Games</a><button class="sb" id="snd" aria-pressed="true">Sound on</button></div>
+  <h1>SNAKE</h1>
+  <div class="hud"><span>SCORE <b id="sc">0</b></span><span>BEST <b id="bs">0</b></span></div>
+  <div class="board" id="board"><canvas id="cv"></canvas>
+    <div class="ov" id="ov"><div><b id="ovT">SNAKE</b><p id="ovP">Eat the apples.<br>Don't hit the walls<br>or your own tail.</p><button class="go" id="goBtn">START</button></div></div>
+  </div>
+  <div class="pad" aria-label="Direction pad"><span></span><button data-d="0,-1" aria-label="Up">▲</button><span></span><button data-d="-1,0" aria-label="Left">◀</button><button data-d="0,1" aria-label="Down">▼</button><button data-d="1,0" aria-label="Right">▶</button></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// sound (shared setting across Sea Lily games)
+let sound=store.get('sl.sound',true),ac=null;
+function snd(){$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound)}
+$('snd').onclick=()=>{sound=!sound;store.set('sl.sound',sound);snd()};snd();
+function beep(seq,type='square',vol=.06){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let t=ac.currentTime;
+ for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
+
+const N=18,cv=$('cv'),c=cv.getContext('2d');let px=20;
+function size(){const r=$('board').clientWidth-8;const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r*d);cv.height=Math.round(r*d);px=cv.width/N;draw()}
+let snake,dir,queue,food,score,best=store.get('snake.best',0),state='ready',timer=0,speed;
+$('bs').textContent=best;
+function reset(){snake=[{x:6,y:9},{x:5,y:9},{x:4,y:9}];dir={x:1,y:0};queue=[];score=0;speed=150;$('sc').textContent=0;placeFood()}
+function placeFood(){const free=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!snake.some(s=>s.x===x&&s.y===y))free.push({x,y});food=free[Math.random()*free.length|0]}
+function start(){reset();state='run';$('ov').hidden=true;beep([[440,.06],[660,.08]]);clearTimeout(timer);loop()}
+function loop(){if(state!=='run')return;step();draw();timer=setTimeout(loop,speed)}
+function step(){if(queue.length)dir=queue.shift();const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.slice(0,-1).some(s=>s.x===h.x&&s.y===h.y))return over();
+ snake.unshift(h);if(h.x===food.x&&h.y===food.y){score++;$('sc').textContent=score;speed=Math.max(65,speed-4);beep([[880,.05],[1320,.06]]);try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}if(snake.length===N*N)return over(true);placeFood()}else snake.pop()}
+function over(won){state='over';beep([[300,.12],[220,.14],[150,.3]],'sawtooth',.05);try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}
+ const rec=score>best;if(rec){best=score;store.set('snake.best',best);$('bs').textContent=best}
+ $('ovT').textContent=won?'YOU WIN!':'GAME OVER';$('ovP').innerHTML=`Score: ${score}<br>${rec?'New best!':'Best: '+best}`;$('goBtn').textContent='AGAIN';$('ov').hidden=false;$('goBtn').focus()}
+function pause(){if(state==='run'){state='pause';clearTimeout(timer);$('ovT').textContent='PAUSED';$('ovP').innerHTML='Score: '+score;$('goBtn').textContent='RESUME';$('ov').hidden=false}}
+function resume(){state='run';$('ov').hidden=true;loop()}
+$('goBtn').onclick=()=>{state==='pause'?resume():start()};
+function turn(x,y){if(state!=='run')return;const last=queue.length?queue[queue.length-1]:dir;if(last.x===-x&&last.y===-y||last.x===x&&last.y===y)return;if(queue.length<3)queue.push({x,y})}
+const KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
+addEventListener('keydown',e=>{if(KEYS[e.key]){e.preventDefault();turn(...KEYS[e.key])}else if(e.key===' '||e.key==='Enter'){e.preventDefault();state==='run'?pause():state==='pause'?resume():start()}else if(e.key==='Escape')pause()});
+document.querySelectorAll('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();turn(...b.dataset.d.split(',').map(Number))}));
+let sx=0,sy=0;$('board').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+$('board').addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function draw(){if(!snake)return;c.fillStyle='#8bac0f';c.fillRect(0,0,cv.width,cv.height);
+ c.fillStyle='rgba(48,98,48,.12)';for(let y=0;y<N;y++)for(let x=(y%2);x<N;x+=2)c.fillRect(x*px,y*px,px,px);
+ const g=Math.max(1,px*.1);
+ // apple
+ c.fillStyle='#0f380f';c.fillRect(food.x*px+px*.2,food.y*px+px*.3,px*.6,px*.55);c.fillRect(food.x*px+px*.3,food.y*px+px*.2,px*.4,px*.75);c.fillStyle='#306230';c.fillRect(food.x*px+px*.5,food.y*px+px*.05,px*.15,px*.25);
+ snake.forEach((s,i)=>{c.fillStyle=i===0?'#0f380f':(i%2?'#306230':'#0f380f');c.fillRect(s.x*px+g,s.y*px+g,px-2*g,px-2*g)});
+ const h=snake[0];c.fillStyle='#9bbc0f';const ex=dir.x,ey=dir.y,cx=h.x*px+px/2,cy=h.y*px+px/2,o=px*.18,e=Math.max(2,px*.14);
+ c.fillRect(cx+ex*o-ey*o-e/2,cy+ey*o-ex*o-e/2,e,e);c.fillRect(cx+ex*o+ey*o-e/2,cy+ey*o+ex*o-e/2,e,e)}
+addEventListener('resize',size);reset();size();
+}
+</script>
+</body>
+</html>

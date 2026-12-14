@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fdf3e3">
+<title>2048</title>
+<meta name="description" content="Slide numbered tiles and merge them to reach 2048. Swipe or use the arrow keys.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdf3e3;--ink:#3d2b1f;--board:#d9b99b;--cell:#e9d4bc;--acc:#e8673c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 16px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom))}
+.top{width:100%;max-width:500px;display:flex;justify-content:space-between;align-items:center}
+.top a{color:var(--ink);text-decoration:none;font-size:15px}
+.sb{min-height:40px;padding:0 12px;border-radius:10px;background:var(--cell);font-size:14px}
+.head{width:100%;max-width:500px;display:flex;align-items:center;gap:8px}
+h1{margin:0;font-size:clamp(44px,13vw,64px);line-height:1;color:var(--acc);flex:1}
+.box{background:var(--board);color:#fff;border-radius:10px;padding:6px 12px;text-align:center;min-width:72px}
+.box small{display:block;font-size:12px;opacity:.85}.box b{font-size:20px}
+.ctl{width:100%;max-width:500px;display:flex;gap:8px;justify-content:space-between;align-items:center}
+.ctl p{margin:0;font-size:14px;font-weight:500}
+.btn{min-height:44px;padding:0 14px;white-space:nowrap;border-radius:10px;background:var(--ink);color:#fff;font-size:16px}
+.btn.alt{background:var(--cell);color:var(--ink)}
+.grid{position:relative;width:min(94vw,64vh,500px);aspect-ratio:1;background:var(--board);border-radius:14px;padding:var(--gap);--gap:clamp(8px,2.4vw,14px);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+.grid>i{background:var(--cell);border-radius:10px}
+.tiles{position:absolute;inset:var(--gap)}
+.t{position:absolute;width:calc((100% - 3 * var(--gap)) / 4);height:calc((100% - 3 * var(--gap)) / 4);border-radius:10px;display:grid;place-items:center;font-weight:700;transition:transform .11s ease-in-out}
+.t span{display:block}
+.t.new span{animation:pop .2s ease-out}.t.merged span{animation:bump .2s ease-out}
+@keyframes pop{from{transform:scale(0)}}@keyframes bump{50%{transform:scale(1.18)}}
+.msg{position:absolute;inset:0;border-radius:14px;background:rgba(253,243,227,.82);display:grid;place-items:center;text-align:center;z-index:5;animation:fade .4s}
+.msg b{display:block;font-size:clamp(34px,10vw,52px);color:var(--acc)}
+.msg .row{display:flex;gap:10px;justify-content:center;margin-top:12px}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">← Sea Lily Games</a><button class="sb" id="snd" aria-pressed="true">Sound on</button></div>
+  <div class="head"><h1>2048</h1><div class="box"><small>SCORE</small><b id="sc">0</b></div><div class="box"><small>BEST</small><b id="bs">0</b></div></div>
+  <div class="ctl"><p>Join the tiles, get to <b>2048!</b></p><div style="display:flex;gap:8px"><button class="btn alt" id="undo">Undo</button><button class="btn" id="new">New game</button></div></div>
+  <div class="grid" id="grid" aria-label="Game board"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="tiles" id="tiles"></div></div>
+  <p style="margin:0;font-size:13px;font-weight:500;opacity:.75;text-align:center">Swipe, or use the arrow keys or WASD.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let sound=store.get('sl.sound',true),ac=null;
+function snd(){$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound)}
+$('snd').onclick=()=>{sound=!sound;store.set('sl.sound',sound);snd()};snd();
+function beep(seq,type='triangle',vol=.08){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let t=ac.currentTime;
+ for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
+
+const COL={2:['#f3e6d4','#3d2b1f'],4:['#f0dcbc','#3d2b1f'],8:['#f5b27a','#fff'],16:['#f59563','#fff'],32:['#f67c5f','#fff'],64:['#f65e3b','#fff'],128:['#edcf72','#fff'],256:['#edcc61','#fff'],512:['#edc850','#fff'],1024:['#3fb3a6','#fff'],2048:['#2a8f87','#fff']};
+let cells,score,best=store.get('2048.best',0),won,keepGoing,prev=null,id=0,busy=false;
+$('bs').textContent=best;
+const empty=()=>{const e=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!cells[r][c])e.push([r,c]);return e};
+function addTile(){const e=empty();if(!e.length)return;const[r,c]=e[Math.random()*e.length|0];cells[r][c]={v:Math.random()<.9?2:4,id:++id,isNew:true}}
+function newGame(){cells=[...Array(4)].map(()=>Array(4).fill(null));score=0;won=false;keepGoing=false;prev=null;addTile();addTile();save();render()}
+function save(){store.set('2048.state',{cells,score,won,keepGoing})}
+function load(){const s=store.get('2048.state',null);if(!s||!s.cells)return newGame();cells=s.cells.map(r=>r.map(t=>t?{v:t.v,id:++id}:null));score=s.score;won=s.won;keepGoing=s.keepGoing;render()}
+function render(msg){const T=$('tiles');const w=T.clientWidth,gap=parseFloat(getComputedStyle($('grid')).getPropertyValue('--gap'))||10,sz=(w-3*gap)/4;
+ const seen=new Set();
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){const t=cells[r][c];if(!t)continue;seen.add(String(t.id));let el=T.querySelector(`[data-id="${t.id}"]`);
+  if(!el){el=document.createElement('div');el.className='t';el.dataset.id=t.id;el.innerHTML='<span></span>';T.appendChild(el)}
+  const[bg,fg]=COL[t.v]||['#1f4f4a','#fff'];el.style.background=bg;el.style.color=fg;const d=String(t.v).length;el.style.fontSize=(sz*(d<3?.45:d<4?.36:.28))+'px';
+  el.firstChild.textContent=t.v;el.style.transform=`translate(${c*(sz+gap)}px,${r*(sz+gap)}px)`;el.classList.toggle('new',!!t.isNew);el.classList.toggle('merged',!!t.merged);
+  if(t.isNew||t.merged){const s=el.firstChild;s.style.animation='none';void s.offsetWidth;s.style.animation=''}
+  delete t.isNew;delete t.merged}
+ for(const el of[...T.children])if(!seen.has(el.dataset.id)&&!el.dataset.id.startsWith('x'))el.remove();
+ $('sc').textContent=score;$('undo').disabled=!prev;$('undo').style.opacity=prev?1:.5;
+ const old=$('grid').querySelector('.msg');if(old)old.remove();
+ if(msg){const m=document.createElement('div');m.className='msg';m.innerHTML=msg;$('grid').appendChild(m);const k=m.querySelector('#keep');if(k)k.onclick=()=>{keepGoing=true;save();render()};const a=m.querySelector('#again');if(a)a.onclick=newGame}}
+function slide(dr,dc){if(busy)return;const snap={cells:cells.map(r=>r.map(t=>t&&{v:t.v,id:t.id})),score};
+ let moved=false,gained=0,merges=[];
+ const order=[0,1,2,3],rs=dr>0?[...order].reverse():order,cs=dc>0?[...order].reverse():order;
+ const merged=new Set();
+ for(const r of rs)for(const c of cs){const t=cells[r][c];if(!t)continue;let nr=r,nc=c;
+  while(true){const tr=nr+dr,tc=nc+dc;if(tr<0||tr>3||tc<0||tc>3)break;const o=cells[tr][tc];
+   if(!o){nr=tr;nc=tc;continue}
+   if(o.v===t.v&&!merged.has(o.id)&&!merged.has(t.id)){nr=tr;nc=tc;break}break}
+  if(nr===r&&nc===c)continue;moved=true;const target=cells[nr][nc];cells[r][c]=null;
+  if(target){target.v*=2;target.merged=true;merged.add(target.id);gained+=target.v;merges.push(target.v);
+   // animate the absorbed tile into place, then drop it
+   const el=$('tiles').querySelector(`[data-id="${t.id}"]`);if(el){const gap=parseFloat(getComputedStyle($('grid')).getPropertyValue('--gap'))||10,sz=($('tiles').clientWidth-3*gap)/4;el.style.transform=`translate(${nc*(sz+gap)}px,${nr*(sz+gap)}px)`;el.dataset.id='x'+t.id;el.style.zIndex=0;setTimeout(()=>el.remove(),120)}}
+  else cells[nr][nc]=t}
+ if(!moved){beep([[160,.05]],'square',.03);return}
+ prev=snap;score+=gained;if(score>best){best=score;store.set('2048.best',best);$('bs').textContent=best}
+ if(merges.length)beep([[330+Math.log2(Math.max(...merges))*60,.07]]);else beep([[220,.03]],'sine',.04);
+ addTile();busy=true;render();setTimeout(()=>{busy=false;check()},120);save()}
+function canMove(){if(empty().length)return true;for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=cells[r][c].v;if(r<3&&cells[r+1][c].v===v||c<3&&cells[r][c+1].v===v)return true}return false}
+function check(){if(!won&&cells.flat().some(t=>t&&t.v>=2048)){won=true;save();beep([[523,.1],[659,.1],[784,.1],[1047,.25]]);render('<div><b>2048!</b><div>You did it!</div><div class="row"><button class="btn" id="keep">Keep going</button><button class="btn alt" id="again">New game</button></div></div>');return}
+ if(!canMove()){beep([[300,.15],[200,.3]],'sawtooth',.05);render(`<div><b>Game over</b><div>Score: ${score}</div><div class="row"><button class="btn" id="again">Try again</button></div></div>`);store.set('2048.state',null)}}
+$('new').onclick=newGame;
+$('undo').onclick=()=>{if(!prev)return;cells=prev.cells.map(r=>r.map(t=>t&&{v:t.v,id:++id}));score=prev.score;prev=null;$('tiles').innerHTML='';save();render()};
+const K={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],w:[-1,0],s:[1,0],a:[0,-1],d:[0,1],W:[-1,0],S:[1,0],A:[0,-1],D:[0,1]};
+addEventListener('keydown',e=>{if(K[e.key]&&!$('grid').querySelector('.msg')){e.preventDefault();slide(...K[e.key])}});
+let sx,sy,st=false;const g=$('grid');
+g.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st=true});
+addEventListener('pointerup',e=>{if(!st)return;st=false;if(g.querySelector('.msg'))return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;Math.abs(dx)>Math.abs(dy)?slide(0,Math.sign(dx)):slide(Math.sign(dy),0)});
+addEventListener('resize',()=>render());
+load();
+}
+</script>
+</body>
+</html>

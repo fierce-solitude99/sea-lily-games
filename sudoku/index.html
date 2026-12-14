@@ -126,12 +126,12 @@ function input(n){if(G.done||sel<0||G.puzzle[sel])return;
  if(n!==G.solution[sel]){G.mistakes++;beep([[180,.12]],'square',.04);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
  else{for(const p of PEERS[sel]){const k=G.notes[p].indexOf(n);if(k>=0)G.notes[p].splice(k,1)}beep([[520+n*30,.05]]);const e=$('grid').children[sel];e.classList.remove('pop');void e.offsetWidth}
  save();render();if(n===G.solution[sel])$('grid').children[sel].classList.add('pop');checkWin()}
-function checkWin(){if(G.vals.every((v,i)=>v===G.solution[i])){G.done=true;clearInterval(timer);const t=G.elapsed,k='sdk.best.'+diff,b=store.get(k,null);const rec=!b||t<b;if(rec)store.set(k,t);save();
+function checkWin(){if(G.vals.every((v,i)=>v===G.solution[i])){G.done=true;clearInterval(timer);const t=G.elapsed,k='sdk.best.'+diff,b=store.get(k,null);const rec=!b||t<b;if(rec)store.set(k,t);$('bs').textContent=fmt(rec?t:b);save();
  beep([[523,.1],[659,.1],[784,.1],[1047,.3]]);$('ovT').textContent=rec?'New best time!':'Solved!';$('ovP').innerHTML=`${diff[0].toUpperCase()+diff.slice(1)} puzzle in <b>${fmt(t)}</b> with <b>${G.mistakes}</b> ${G.mistakes===1?'mistake':'mistakes'}.`;$('ov').hidden=false;$('again').focus()}}
 $('grid').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;sel=+c.dataset.i;render()});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)input(+b.dataset.n)});
 $('erase').onclick=()=>{if(sel<0||G.puzzle[sel]||G.done)return;if(!G.vals[sel]&&!G.notes[sel].length)return;push(sel);G.vals[sel]=0;G.notes[sel]=[];save();render()};
-$('undo').onclick=()=>{const h=G.hist.pop();if(!h)return;G.vals[h.i]=h.v;G.notes[h.i]=h.n;sel=h.i;save();render()};
+$('undo').onclick=()=>{if(G.done)return;const h=G.hist.pop();if(!h)return;G.vals[h.i]=h.v;G.notes[h.i]=h.n;sel=h.i;save();render()};
 $('notes').onclick=()=>{notesMode=!notesMode;render()};
 $('hint').onclick=()=>{if(G.done)return;let i=sel>=0&&!G.puzzle[sel]&&G.vals[sel]!==G.solution[sel]?sel:-1;
  if(i<0){const empty=[...Array(81).keys()].filter(j=>G.vals[j]!==G.solution[j]);if(!empty.length)return;i=empty[Math.random()*empty.length|0]}

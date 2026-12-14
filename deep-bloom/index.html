@@ -249,7 +249,7 @@ function angler(o,sy){c.save();c.translate(o.x,sy);const r=o.r,dir=o.st==='lunge
 // ---------- flow ----------
 function start(isDaily){newRun(isDaily);state='dive';$('menu').hidden=true;$('end').hidden=true;$('top').hidden=true;$('hud').hidden=false;$('bar').hidden=false;$('zn').textContent=ZONES[0].name;startDrone();droneZone(0);
  tone(392,.2,'sine',.05);tone(523,.3,'sine',.05,.12);if(!store.get('db.tutor',false)){store.set('db.tutor',true);const el=document.createElement('div');el.className='toast';el.innerHTML='<b>Drag to steer</b><span>Tap to pulse and pull in plankton</span>';document.body.appendChild(el);setTimeout(()=>el.remove(),2700)}else zoneToast(0)}
-function end(bloomed){const R=run;R.over=true;stopDrone();const depth=Math.min(FLOOR_M,Math.floor(R.y/PXM));
+function end(bloomed){const R=run;R.over=true;stopDrone();const depth=bloomed?FLOOR_M:Math.min(FLOOR_M,Math.floor(R.y/PXM));
  const score=R.pk*10+depth+(bloomed?R.arms*50+500+(R.hits?0:300):0);
  const best=Math.max(store.get('db.best',0),score);store.set('db.best',best);
  const tot=store.get('db.totalPk',0)+R.pk;store.set('db.totalPk',tot);

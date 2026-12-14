@@ -32,6 +32,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.homeLink{display:inline-block;font-size:14px;font-weight:800;color:inherit;opacity:.8;text-decoration:none;padding:6px 2px}.homeLink:hover{opacity:1;text-decoration:underline}
 </style>
 </head>
 <body data-skin="castle">
@@ -71,6 +72,7 @@ textarea{width:100%;min-height:140px;border-radius:12px;border:2px solid var(--s
 </style>
 <main>
 <section id="menu" class="card">
+  <a class="homeLink" href="../">← Sea Lily Games</a>
   <div class="grp"><h2>Text</h2><div class="chips" id="sources"></div>
     <div id="own" hidden>
       <p class="note">Paste anything: a chapter, an article, a whole book. Blank lines split it into passages. A full Project Gutenberg file works; its header and license are skipped.</p>

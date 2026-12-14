@@ -66,17 +66,18 @@ for(let i=0;i<9;i++)weeds.push({x:i/8,h:.08+Math.random()*.1,p:Math.random()*6})
 function reset(){fish={y:.42,vy:0};pipes=[];score=0;$('score').textContent=0}
 const GAP=()=>Math.max(.22,.29-score*.002),SPEED=()=>Math.min(.42,.3+score*.004),GRAV=1.7,FLAP=-.5;
 function start(){reset();state='run';$('ov').hidden=true;$('score').hidden=false;flap()}
-function flap(){if(state==='ready'||state==='over'){if(state==='over'&&performance.now()-overAt<500)return;return start()}if(state!=='run')return;fish.vy=FLAP;beep([[520,.05],[780,.06]],'sine',.05)}
+function flap(){if(state==='paused'){$('go').click();return}if(state==='ready'||state==='over'){if(state==='over'&&performance.now()-overAt<500)return;return start()}if(state!=='run')return;fish.vy=FLAP;beep([[520,.05],[780,.06]],'sine',.05)}
 let overAt=0;
 function over(){state='over';overAt=performance.now();shake=.3;beep([[220,.1],[160,.12],[110,.3]],'square',.05);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
  const rec=score>best;if(rec){best=score;store.set('reef.best',best)}
  setTimeout(()=>{$('ovT').textContent=rec&&score>0?'New best!':'Bonk!';$('ovP').innerHTML=`Score: <b>${score}</b> · Best: <b>${best}</b>`;$('go').textContent='Swim again';$('ov').hidden=false;$('go').focus()},600)}
 function update(dt){t+=dt;for(const b of bubbles){b.y-=b.s*dt;if(b.y<-.05){b.y=1.05;b.x=Math.random()}}
  if(state==='ready'){fish.y=.42+Math.sin(t*3)*.02;return}
+ if(state==='paused')return;
  if(state!=='run'){if(fish.y<.93){fish.vy+=GRAV*dt;fish.y+=fish.vy*dt}return}
  fish.vy+=GRAV*dt;fish.y+=fish.vy*dt;
  const sp=SPEED()*dt*(H/W);for(const p of pipes)p.x-=sp;pipes=pipes.filter(p=>p.x>-.3);
- const lastP=pipes[pipes.length-1];if(!lastP||lastP.x<.38){const g=GAP();pipes.push({x:1.1,gy:.12+Math.random()*(.76-g-.12)+g/2,g,done:false})}
+ const lastP=pipes[pipes.length-1];if(!lastP||lastP.x<1.1-Math.max(.72,.6*H/W)){const g=GAP();pipes.push({x:1.1,gy:.12+Math.random()*(.76-g-.12)+g/2,g,done:false})}
  const fx=.28,fr=.035,PW=.17*Math.min(1,480/W)*(W>0?1:1);
  for(const p of pipes){const pw=pipeW();if(!p.done&&p.x+pw<fx){p.done=true;score++;$('score').textContent=score;beep([[880,.05],[1175,.08]],'triangle',.06)}
   const fyPx=fish.y*H,fxPx=fx*W,rpx=fr*H*.9;const left=p.x*W,right=left+pw*W;

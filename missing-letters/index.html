@@ -32,6 +32,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.homeLink{display:inline-block;font-size:14px;font-weight:800;color:inherit;opacity:.8;text-decoration:none;padding:6px 2px}.homeLink:hover{opacity:1;text-decoration:underline}
 </style>
 </head>
 <body data-skin="lagoon">
@@ -70,6 +71,7 @@ body[data-skin=pocket] .big,body[data-skin=midnight] .big{color:var(--card)}
 </style>
 <main>
 <section id="menu" class="card">
+  <a class="homeLink" href="../">← Sea Lily Games</a>
   <div class="grp"><h2>Level</h2><div class="chips" id="levels"></div></div>
   <div class="grp"><h2>Style</h2><div class="chips" id="styles"></div></div>
   <div class="grp"><h2>Mode</h2><div class="chips" id="modes"></div></div>

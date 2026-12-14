@@ -67,6 +67,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #ab button{width:64px;height:64px;border-radius:50%;background:rgba(255,143,171,.35);border:2px solid rgba(255,214,227,.6);font-size:20px;font-weight:900}
 #ab .bB{width:52px;height:52px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);margin-bottom:24px}
 @media (hover:hover) and (pointer:fine){#pad,#ab{display:none}}
+body.padOn #dlg{bottom:calc(178px + env(safe-area-inset-bottom))}
 /* full screens */
 .full{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,rgba(11,79,108,.9),rgba(2,8,18,.97))}
 .full h1{margin:0;font:900 clamp(46px,13vw,84px)/1 Cinzel,Georgia,serif;letter-spacing:2px;color:#fff;text-shadow:0 0 30px rgba(127,227,240,.5),3px 3px 0 rgba(255,79,139,.5)}

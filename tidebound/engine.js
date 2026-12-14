@@ -37,12 +37,13 @@ const K={held:{},hit:{}};const uiStack=[];
 const KEYMAP={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',Enter:'a',' ':'a',z:'a',Z:'a',Escape:'b',x:'b',X:'b',Backspace:'b',m:'menu',M:'menu'};
 function uiKey(k){const top=uiStack[uiStack.length-1];if(top)top(k)}
 const pushUI=h=>uiStack.push(h),popUI=h=>{const i=uiStack.lastIndexOf(h);if(i>=0)uiStack.splice(i,1)};
-addEventListener('keydown',e=>{const k=KEYMAP[e.key];if(!k)return;e.preventDefault();Snd.ctx();if(!K.held[k]||uiStack.length)K.hit[k]=true;K.held[k]=true;if(!e.repeat||['up','down','left','right'].includes(k))uiKey(k)});
+addEventListener('keydown',e=>{const k=KEYMAP[e.key];if(!k)return;e.preventDefault();Snd.ctx();const inUI=uiStack.length>0;if(!inUI&&!e.repeat)K.hit[k]=true;K.held[k]=true;if(inUI&&(!e.repeat||['up','down','left','right'].includes(k)))uiKey(k)});
 addEventListener('keyup',e=>{const k=KEYMAP[e.key];if(k)K.held[k]=false});
 document.querySelectorAll('#pad button,#ab button').forEach(b=>{const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();Snd.ctx();K.held[k]=true;K.hit[k]=true;uiKey(k);try{b.setPointerCapture(e.pointerId)}catch(_){}});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();Snd.ctx();K.held[k]=true;if(uiStack.length)uiKey(k);else K.hit[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});
  const up=()=>{K.held[k]=false};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
 addEventListener('pointerdown',()=>Snd.ctx(),{capture:true});
+$('menuBtn').onclick=()=>{if(mode==='world'&&!busy&&!uiStack.length&&!P.moving)openMenu()};
 const takeHit=k=>{const v=K.hit[k];K.hit[k]=false;return v};
 const isTouch=matchMedia('(hover:none)').matches||'ontouchstart' in window;
 
@@ -54,7 +55,7 @@ function say(name,text){return new Promise(res=>{const d=$('dlg');d.hidden=false
 function choose(items,o={}){return new Promise(res=>{const m=document.createElement('div');m.className='menu panel';const pos=o.pos||'center';
  if(pos==='center'){Object.assign(m.style,{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:o.width||'min(92vw,380px)'})}
  else if(pos==='battle'){const wide=innerWidth>760;Object.assign(m.style,{left:wide?'16px':'50%',transform:wide?'none':'translateX(-50%)',bottom:`calc(${$('party').offsetHeight+16}px + env(safe-area-inset-bottom))`,width:o.width||'min(94vw,420px)',maxHeight:'46vh'})}
- else if(pos==='dlg'){Object.assign(m.style,{right:'max(12px,calc(50vw - 360px))',bottom:`calc(${$('dlg').offsetHeight+22}px + env(safe-area-inset-bottom))`,minWidth:'200px'})}
+ else if(pos==='dlg'){Object.assign(m.style,{right:'max(12px,calc(50vw - 360px))',bottom:(innerHeight-$('dlg').getBoundingClientRect().top+10)+'px',minWidth:'200px'})}
  let sel=items.findIndex(it=>!it.disabled);if(sel<0)sel=0;
  m.innerHTML=(o.title?`<div class="ttl">${esc(o.title)}</div>`:'')+items.map((it,i)=>`<button data-i="${i}" ${it.disabled?'disabled':''}><span>${esc(it.label)}</span>${it.right!=null?`<small>${esc(it.right)}</small>`:''}</button>`).join('')+(o.desc?'<div class="desc"></div>':'');
  document.body.appendChild(m);const btns=[...m.querySelectorAll('button')];
@@ -104,13 +105,13 @@ function buildMap(id){if(MAPCACHE[id])return MAPCACHE[id];const d=MAPS[id];let t
   const mid=rooms[Math.floor(rooms.length*.45)];if(d.shrine!==false)ents.push({kind:'shrine',x:mid.cx,y:mid.y,solid:true,sprite:'shrine'});mid.safe=true;info.entryRoom.safe=true;
   const others=rooms.filter(r=>r!==br&&r!==info.entryRoom&&r!==mid);const sorted=others.slice().sort((a,b)=>b.dist-a.dist);
   (d.chests||[]).forEach((it,i)=>{const r=sorted[i%sorted.length];const off=Math.floor(i/sorted.length);ents.push({kind:'chest',x:r.x+1+off,y:r.y+r.h-2,item:it,id:id+':c'+i,solid:true,sprite:'chest'})});
-  (d.npcs||[]).forEach((n,i)=>{const r=others[(i*3+1)%others.length];ents.push({kind:'npc',x:r.x+r.w-2,y:r.y+1,solid:true,...n})});
+  (d.npcs||[]).forEach((n,i)=>{const r=n.near?info.entryRoom:others[(i*3+1)%others.length];ents.push({kind:'npc',x:r.x+r.w-2,y:r.y+1,solid:true,...n})});
   // make sure no solid thing blocks a passage: relocate within its room if needed
   const W_=new Set(['floor','deco']);const solid=new Set();const key=(x,y)=>x+','+y;
-  const reach=()=>{const s=new Set([key(info.entry.x,info.entry.y)]),q=[[info.entry.x,info.entry.y]];while(q.length){const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=key(nx,ny);if(s.has(k)||solid.has(k)||!(tiles[ny]&&W_.has(tiles[ny][nx])))continue;s.add(k);q.push([nx,ny])}}return s};
+  const reach=()=>{const s=new Set([key(info.spawn.x,info.spawn.y)]),q=[[info.spawn.x,info.spawn.y]];while(q.length){const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=key(nx,ny);if(s.has(k)||solid.has(k)||!(tiles[ny]&&W_.has(tiles[ny][nx])))continue;s.add(k);q.push([nx,ny])}}return s};
   const base=reach().size;const placed=[];
-  const ok=(x,y)=>{if(!(tiles[y]&&W_.has(tiles[y][x]))||solid.has(key(x,y))||ents.some(e=>e.x===x&&e.y===y&&!e.solid))return false;solid.add(key(x,y));const s=reach();const good=s.size===base-solid.size&&[...placed,{x,y}].every(p=>[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>s.has(key(p.x+dx,p.y+dy))));if(!good)solid.delete(key(x,y));return good};
-  for(const e of ents){if(!e.solid)continue;if(ok(e.x,e.y)){placed.push(e);continue}const r=info.order.find(r=>e.x>=r.x&&e.x<r.x+r.w&&e.y>=r.y&&e.y<r.y+r.h)||info.order[0];let done=false;
+  const ok=(x,y)=>{if(!(tiles[y]&&W_.has(tiles[y][x]))||solid.has(key(x,y))||(info.spawn.x===x&&info.spawn.y===y)||ents.some(e=>e.x===x&&e.y===y&&!e.solid&&e.kind!=='warp'))return false;solid.add(key(x,y));const s=reach();const good=s.size===base-solid.size&&[...placed,{x,y}].every(p=>[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>s.has(key(p.x+dx,p.y+dy))));if(!good)solid.delete(key(x,y));return good};
+  for(const e of ents){if(!e.solid&&e.kind!=='warp')continue;if(ok(e.x,e.y)){placed.push(e);continue}const r=info.order.find(r=>e.x>=r.x&&e.x<r.x+r.w&&e.y>=r.y&&e.y<r.y+r.h)||info.order[0];let done=false;
    for(let yy=r.y;yy<r.y+r.h&&!done;yy++)for(let xx=r.x;xx<r.x+r.w&&!done;xx++)if(ok(xx,yy)){e.x=xx;e.y=yy;placed.push(e);done=true}}}
  const map={id,def:d,w,h,tiles,ents,info,theme:d.theme};MAPCACHE[id]=map;return map}
 function genDungeon(d){const R=mulberry(d.seed),w=d.w,h=d.h,T=[...Array(h)].map(()=>Array(w).fill('wall')),rooms=[];
@@ -121,7 +122,11 @@ function genDungeon(d){const R=mulberry(d.seed),w=d.w,h=d.h,T=[...Array(h)].map(
  const dig=(a,b)=>{let x=a.cx,y=a.cy;const wide=R()<.35;const horizFirst=R()<.5;const put=(x,y)=>{T[y][x]='floor';if(wide&&y+1<h-1)T[y+1][x]='floor'};
   if(horizFirst){while(x!==b.cx){put(x,y);x+=Math.sign(b.cx-x)}while(y!==b.cy){put(x,y);y+=Math.sign(b.cy-y)}}else{while(y!==b.cy){put(x,y);y+=Math.sign(b.cy-y)}while(x!==b.cx){put(x,y);x+=Math.sign(b.cx-x)}}put(x,y)};
  for(let i=1;i<order.length;i++)dig(order[i-1],order[i]);for(let i=0;i<Math.floor(order.length/4);i++){const a=order[(R()*order.length)|0],b=order[(R()*order.length)|0];if(a!==b&&Math.abs(order.indexOf(a)-order.indexOf(b))>2)dig(a,b)}
- const e=order[0],entry={x:e.x,y:e.cy};T[entry.y][entry.x]='floor';
+ const e=order[0];const fl=(x,y)=>T[y]&&T[y][x]==='floor';
+ const cnt=(bx,by)=>{const s=new Set([e.cx+','+e.cy]),q=[[e.cx,e.cy]];while(q.length){const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(s.has(k)||(nx===bx&&ny===by)||!fl(nx,ny))continue;s.add(k);q.push([nx,ny])}}return s.size};
+ const all=cnt(-1,-1);const cands=[[e.x,e.y],[e.x+e.w-1,e.y],[e.x,e.y+e.h-1],[e.x+e.w-1,e.y+e.h-1]];for(let y=e.y;y<e.y+e.h;y++)for(let x=e.x;x<e.x+e.w;x++)cands.push([x,y]);
+ let entry={x:e.x,y:e.y};for(const[x,y]of cands){if(x===e.cx&&y===e.cy)continue;if(cnt(x,y)===all-1){entry={x,y};break}}
+ const spawn=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:entry.x+dx,y:entry.y+dy})).find(p=>p.x>=e.x&&p.x<e.x+e.w&&p.y>=e.y&&p.y<e.y+e.h&&fl(p.x,p.y));
  const dist=[...Array(h)].map(()=>Array(w).fill(-1)),q=[[entry.x,entry.y]];dist[entry.y][entry.x]=0;
  while(q.length){const[x,y]=q.shift();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(T[ny]&&T[ny][nx]==='floor'&&dist[ny][nx]<0){dist[ny][nx]=dist[y][x]+1;q.push([nx,ny])}}}
  for(const r of order)r.dist=dist[r.cy][r.cx];const boss=order.slice(1).reduce((a,b)=>b.dist>a.dist?b:a);
@@ -130,14 +135,14 @@ function genDungeon(d){const R=mulberry(d.seed),w=d.w,h=d.h,T=[...Array(h)].map(
  const reach=()=>{const seen=new Set([entry.x+','+entry.y]),q=[[entry.x,entry.y]];while(q.length){const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(!seen.has(k)&&T[ny]&&(T[ny][nx]==='floor'||T[ny][nx]==='deco')){seen.add(k);q.push([nx,ny])}}}return seen};const total=reach().size;
  for(const r of order){if(r===boss||r===e)continue;if(R()<.5){const bx=r.x+1+(R()*(r.w-2)|0),by=r.y+1+(R()*(r.h-3)|0);if(bx!==r.cx&&by!==r.cy&&by!==r.y+r.h-2&&bx!==r.x+r.w-2){const old=T[by][bx];T[by][bx]='block';if(reach().size!==total-1)T[by][bx]=old}}}
  for(let y=boss.y;y<boss.y+boss.h;y++)for(let x=boss.x;x<boss.x+boss.w;x++)T[y][x]='floor';for(let y=e.y;y<e.y+e.h;y++)for(let x=e.x;x<e.x+e.w;x++)T[y][x]='floor';
- return{T,rooms,order:ordered,entry,boss,entryRoom:e}}
+ return{T,rooms,order:ordered,entry,spawn,boss,entryRoom:e}}
 const WALK=new Set(['floor','path','deco','bridge']);
 function entAt(x,y){return M.ents.find(e=>e.x===x&&e.y===y&&entVisible(e))}
 function entVisible(e){if(e.hideIf&&G.flags[e.hideIf])return false;if(e.showIf&&!G.flags[e.showIf])return false;if(e.kind==='chest'&&G.chests[e.id]&&e.vanish)return false;return true}
 function blocked(x,y){if(x<0||y<0||x>=M.w||y>=M.h)return true;if(!WALK.has(M.tiles[y][x]))return true;const e=entAt(x,y);return!!(e&&e.solid)}
 function inSafeRoom(x,y){const rs=M.info&&M.info.order;if(!rs)return false;return rs.some(r=>r.safe&&x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)}
 
-async function enterMap(id,x,y,dir,quiet){M=buildMap(id);if(x==null&&M.info.entry){x=M.info.entry.x+1;y=M.info.entry.y}P.x=x;P.y=y;P.fx=x;P.fy=y;P.moving=false;if(dir)P.dir=dir;P.trail=[{x,y},{x,y},{x,y}];G.map=id;
+async function enterMap(id,x,y,dir,quiet){M=buildMap(id);if(x==null&&M.info.spawn){x=M.info.spawn.x;y=M.info.spawn.y}P.x=x;P.y=y;P.fx=x;P.fy=y;P.moving=false;if(dir)P.dir=dir;P.trail=[{x,y},{x,y},{x,y}];G.map=id;
  $('area').textContent=M.def.name;Snd.music(M.def.music);if(!quiet)toast(M.def.name,M.def.sub||'');G.steps=12+(Math.random()*10|0);
  if(M.def.onEnter){await runScript(typeof M.def.onEnter==='string'?SCRIPTS[M.def.onEnter]:M.def.onEnter)}saveGame()}
 async function warp(id,x,y,dir){lock();try{Snd.sfx('door');await fade(true);await enterMap(id,x,y,dir);await fade(false)}finally{unlock()}}
@@ -165,7 +170,7 @@ const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 async function interact(){const[dx,dy]=DIRS[P.dir],e=entAt(P.x+dx,P.y+dy);if(!e)return;
  if(e.kind==='npc'||e.kind==='boss'||e.kind==='sign'){const fn=typeof e.script==='function'?e.script:SCRIPTS[e.script];if(e.kind==='npc'&&!e.still)e.face=({up:'down',down:'up',left:'right',right:'left'})[P.dir];await runScript(fn)}
  else if(e.kind==='chest'){if(G.chests[e.id]){await runScript(async A=>A.say('','The chest is empty.'));return}G.chests[e.id]=true;const it=e.item;
-  await runScript(async A=>{if(typeof it==='number'){await A.gold(it)}else if(it.startsWith('gear:')){const[,who,slot]=it.split(':');const g=G.gear[who];g[slot]=Math.min(g[slot]+1,(slot==='w'?GEAR.weapon[who]:GEAR.armor).length-1);Snd.sfx('chest');await A.say('',`Found ${slot==='w'?GEAR.weapon[who][g.w].name:GEAR.armor[g.a].name}! (${CHARS[who].name})`)}else await A.give(it,1)})}
+  await runScript(async A=>{if(typeof it==='number'){await A.gold(it)}else if(it.startsWith('gear:')){const[,who,slot]=it.split(':');const g=G.gear[who];if(slot==='w')g.w=Math.min(g.w+1,GEAR.weapon[who].length-1);else{const na=Math.min(g.a+1,GEAR.armor.length-1);for(const k in G.gear)G.gear[k].a=na}Snd.sfx('chest');await A.say('',slot==='w'?`Found ${GEAR.weapon[who][g.w].name}! (${CHARS[who].name}'s weapon)`:`Found ${GEAR.armor[g.a].name}! (armor for the whole party)`);for(const p of G.party){const s=stats(p);G.chars[p].hp=Math.min(G.chars[p].hp,s.hp)}}else await A.give(it,1)})}
  else if(e.kind==='shrine'){await runScript(async A=>{const r=await A.ask('','A sea lily shrine glows softly. Rest here? (Restores the party and saves.)',['Rest and save','Not now']);if(r===0){A.heal();A.save();Snd.sfx('save');await A.say('','The party is restored. Your journey is saved.')}})}}
 async function onStep(){const e=entAt(P.x,P.y);if(e&&e.kind==='warp'){await warp(e.to,e.tx,e.ty,e.dir||P.dir);return}
  if(e&&e.kind==='trigger'&&!(e.once&&G.flags[e.once])){if(e.once)G.flags[e.once]=true;await runScript(SCRIPTS[e.script]);return}
@@ -173,7 +178,7 @@ async function onStep(){const e=entAt(P.x,P.y);if(e&&e.kind==='warp'){await warp
 
 // ---------------- overworld update/draw ----------------
 let shakeAmt=0,walkDT=.14;
-function updateWorld(dt){if(busy||uiStack.length)return;
+function updateWorld(dt){if(busy||uiStack.length){K.hit={};return}
  if(P.moving){P.prog+=dt/walkDT;if(P.prog>=1){P.moving=false;P.fx=P.x;P.fy=P.y;onStep()}else{P.fx=P.from.x+(P.x-P.from.x)*P.prog;P.fy=P.from.y+(P.y-P.from.y)*P.prog}P.walkT+=dt;return}
  if(takeHit('menu')||takeHit('b')){openMenu();return}if(takeHit('a')){interact();return}
  const d=['up','down','left','right'].find(k=>K.held[k]);if(!d)return;P.dir=d;const[dx,dy]=DIRS[d],nx=P.x+dx,ny=P.y+dy;
@@ -221,13 +226,13 @@ async function openShop(id){const S=SHOPS[id];for(;;){const r=await choose([{lab
    const r4=await choose(ids.map(k=>({label:ITEMS[k].name,right:`${Math.floor(ITEMS[k].price/2)} · own ${G.inv[k]}`})),{title:`Sell · ${G.gold} pearls`});if(r4<0)break;const k=ids[r4];G.inv[k]--;G.gold+=Math.floor(ITEMS[k].price/2);Snd.sfx('buy')}}}}
 
 // ---------------- battle bridge ----------------
-async function startBattle(spec){mode='battle-in';Snd.sfx('encounter');$('hud').hidden=true;$('pad').hidden=true;$('ab').hidden=true;
+async function startBattle(spec){mode='battle-in';Snd.sfx('encounter');$('hud').hidden=true;$('pad').hidden=true;$('ab').hidden=true;document.body.classList.remove('padOn');
  for(let i=0;i<3;i++){$('fade').style.opacity=.7;await sleep(70);$('fade').style.opacity=0;await sleep(70)}await fade(true);mode='battle';
  const r=await Battle.run(spec);await fade(true);mode='world';showWorldHUD();Snd.music(M.def.music);await fade(false);return r}
-function showWorldHUD(){$('hud').hidden=false;$('pad').hidden=!isTouch;$('ab').hidden=!isTouch}
+function showWorldHUD(){$('hud').hidden=false;$('pad').hidden=!isTouch;$('ab').hidden=!isTouch;document.body.classList.toggle('padOn',isTouch&&getComputedStyle($('pad')).display!=='none')}
 
 // ---------------- title / game over / ending ----------------
-function title(){mode='title';busy=0;$('hud').hidden=true;$('pad').hidden=true;$('ab').hidden=true;$('dlg').hidden=true;document.querySelectorAll('.menu').forEach(m=>m.remove());uiStack.length=0;Snd.music('title');
+function title(){mode='title';busy=0;document.body.classList.remove('padOn');$('hud').hidden=true;$('pad').hidden=true;$('ab').hidden=true;$('dlg').hidden=true;document.querySelectorAll('.menu').forEach(m=>m.remove());uiStack.length=0;Snd.music('title');
  const sv=store.get('tb.save',null);const s=screen(`<div class="full"><a class="back" href="../">← Sea Lily Games</a><h1>Tidebound</h1><p class="sub">A Sea Lily Games RPG. Follow the stolen light from the reef to the bottom of the world… and below it.</p>
  ${sv?`<button class="big" id="cont">Continue<br><small style="font-weight:700;font-size:13px">${esc(MAPS[sv.map].name)} · Sera Lv ${sv.chars.sera.lv} · ${Math.floor(sv.time/3600)}h ${String(Math.floor(sv.time/60)%60).padStart(2,'0')}m</small></button>`:''}
  <button class="big ${sv?'alt':''}" id="new">New Game</button><button class="big alt" id="snd2">Sound: ${Snd.on?'On':'Off'}</button><p style="color:var(--soft);font-size:13px;margin-top:16px">${isTouch?'Touch controls appear in game.':'Arrow keys/WASD to move · Enter/Space to act · Esc for menu'}</p></div>`);
@@ -248,7 +253,7 @@ async function ending(){mode='ending';$('hud').hidden=true;$('pad').hidden=true;
 
 // ---------------- main loop ----------------
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+function frame(now){const dt=Math.min(window.TB_DTCAP||.05,(now-last)/1000);last=now;const t=now/1000;
  if(mode==='world'){if(!busy&&!uiStack.length)G.time+=dt;updateWorld(dt);drawWorld(t,dt)}
  else if(mode==='battle'){G.time+=dt;Battle.update(dt);Battle.draw(c,t,dt)}
  else if(mode==='title'||mode==='over'||mode==='ending'||mode==='battle-in'){c.setTransform(DPR,0,0,DPR,0,0);drawTitleBG(c,W,H,t)}

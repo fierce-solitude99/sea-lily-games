@@ -10,7 +10,9 @@ Three small browser games. They run on iPhone, Android and Windows in any modern
 
 ## Play
 
-Just click one of the links above. &uarr;
+https://fierce-solitude99.github.io/sea-lily-games/
+
+Just click the link above and then navigate to one of the 3 games to play. &uarr;
 
 On a phone, use **Add to Home Screen** to get an app icon once on the game page.
 

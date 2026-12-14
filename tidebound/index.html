@@ -81,6 +81,7 @@ body.padOn #dlg{bottom:calc(178px + env(safe-area-inset-bottom))}
 .stat .pm{font-size:13px;text-align:left}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:45;transition:opacity .35s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#cv,#pad,#ab,#pad button,#ab button{touch-action:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -98,5 +99,6 @@ body.padOn #dlg{bottom:calc(178px + env(safe-area-inset-bottom))}
 <script src="art.js"></script>
 <script src="battle.js"></script>
 <script src="engine.js"></script>
+<script>/* stop double-tap zoom on rapid taps (iOS) */['touchstart','touchend'].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#cv,#pad,#ab'))return;if(e.cancelable)e.preventDefault()},{passive:false}));</script>
 </body>
 </html>

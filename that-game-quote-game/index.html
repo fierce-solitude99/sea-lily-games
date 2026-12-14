@@ -35,6 +35,7 @@ body:not(.chunky) .btn:active:not(:disabled){opacity:.6}
 .full{position:fixed;inset:0;z-index:20;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .homeLink{display:inline-block;font-size:14px;font-weight:800;color:inherit;opacity:.8;text-decoration:none;padding:6px 2px}.homeLink:hover{opacity:1;text-decoration:underline}
+#runner canvas{touch-action:none}
 </style>
 </head>
 <body class="chunky">
@@ -820,5 +821,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){Chip.pause
 applyTheme();setScale();Chip.st.sfxOn=sfxOn;runSplash();
 }
 </script>
+<script>/* stop double-tap zoom on rapid taps (iOS) */['touchstart','touchend'].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#runner canvas'))return;if(e.cancelable)e.preventDefault()},{passive:false}));</script>
 </body>
 </html>

@@ -48,6 +48,7 @@ h1{margin:0;font-size:clamp(34px,10vw,46px);line-height:1}
 .p0 svg{transform:translate(12%,12%) rotate(-45deg)}.p1 svg{transform:translate(-12%,12%) rotate(45deg)}.p2 svg{transform:translate(12%,-12%) rotate(-135deg)}.p3 svg{transform:translate(-12%,-12%) rotate(135deg)}
 .best{font-size:15px;color:#9fd3df}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.pad{touch-action:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -102,5 +103,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state!=='i
 modes();setPads(true);
 }
 </script>
+<script>/* stop double-tap zoom on rapid taps (iOS) */['touchstart','touchend'].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('.pad'))return;if(e.cancelable)e.preventDefault()},{passive:false}));</script>
 </body>
 </html>

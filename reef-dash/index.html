@@ -37,6 +37,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .go:active{transform:translateY(4px);box-shadow:0 1px 0 #c2550c}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.stage{touch-action:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -110,5 +111,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='r
 addEventListener('resize',size);size();reset();requestAnimationFrame(frame);
 }
 </script>
+<script>/* stop double-tap zoom on rapid taps (iOS) */['touchstart','touchend'].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#stage'))return;if(e.target.closest('.go,a,button'))return;if(e.cancelable)e.preventDefault()},{passive:false}));</script>
 </body>
 </html>

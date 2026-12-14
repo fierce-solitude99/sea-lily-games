@@ -288,5 +288,6 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;if(shake
 addEventListener('resize',size);size();showMenu();requestAnimationFrame(frame);
 }
 </script>
+<script>/* stop double-tap zoom on rapid taps (iOS) */['touchstart','touchend'].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#cv'))return;if(e.cancelable)e.preventDefault()},{passive:false}));</script>
 </body>
 </html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7cc95b">
+<title>Whack-a-Mole</title>
+<meta name="description" content="Bop the moles as they pop up. Golden moles are worth more; don't hit the bombs. 30-second rounds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#7cc95b;color:#2b1d12;font:600 16px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #2b1d12;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#a6e07f,#7cc95b 60%)}
+.top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center}
+.top a{color:#2b1d12;text-decoration:none}
+.sb{min-height:40px;padding:0 12px;border-radius:20px;background:rgba(255,255,255,.4);font-size:14px}
+h1{margin:0;font-size:clamp(34px,10vw,48px);line-height:1;color:#fff;text-shadow:3px 3px 0 #4a8a2f}
+.hud{width:100%;max-width:520px;display:flex;justify-content:space-between;gap:8px}
+.hud div{flex:1;background:rgba(255,255,255,.55);border-radius:14px;padding:6px 10px;text-align:center}
+.hud small{display:block;font-size:12px;opacity:.7}.hud b{font-size:24px;font-variant-numeric:tabular-nums}
+.bar{width:100%;max-width:520px;height:10px;border-radius:5px;background:rgba(0,0,0,.15);overflow:hidden}.bar i{display:block;height:100%;background:#ffd166;width:100%}
+.field{position:relative;width:min(94vw,58vh,520px);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,3vw,18px)}
+.hole{position:relative;aspect-ratio:1;overflow:hidden;border-radius:50% 50% 18px 18px;cursor:pointer}
+.hole::before{content:"";position:absolute;left:8%;right:8%;bottom:6%;height:30%;border-radius:50%;background:#3b2a1a;box-shadow:inset 0 6px 0 #22170d}
+.hole::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:16%;border-radius:0 0 50% 50%/0 0 100% 100%;background:#8a6239;z-index:3}
+.m{position:absolute;left:18%;width:64%;bottom:-70%;transition:bottom .12s ease-out;z-index:2;pointer-events:none}
+.hole.up .m{bottom:20%}
+.hole.hit .m{transition:bottom .2s ease-in;bottom:-70%}
+.hole.hit .m svg{transform:scaleY(.8)}
+.pop{position:absolute;left:50%;top:10%;transform:translateX(-50%);font-weight:700;font-size:24px;color:#fff;text-shadow:2px 2px 0 #2b1d12;pointer-events:none;z-index:5;animation:rise .6s ease-out forwards}
+.pop.neg{color:#ff6b6b}
+@keyframes rise{to{transform:translate(-50%,-50px);opacity:0}}
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(43,29,18,.35);z-index:10}
+.card{background:#fffaf0;border-radius:22px;padding:22px 24px;text-align:center;max-width:320px;box-shadow:0 10px 0 #4a8a2f}
+.card h2{margin:0 0 8px;font-size:32px;color:#e8673c}
+.card p{margin:0 0 16px;font-weight:500}
+.go{min-height:52px;padding:0 28px;border-radius:26px;background:#e8673c;color:#fff;font-size:20px;font-weight:700;box-shadow:0 5px 0 #b44a24}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b44a24}
+.legend{display:flex;justify-content:center;gap:16px;margin:0 0 14px;font-size:14px}
+.legend svg{width:34px;height:34px;display:block;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">← Sea Lily Games</a><button class="sb" id="snd" aria-pressed="true">Sound on</button></div>
+  <h1>Whack-a-Mole</h1>
+  <div class="hud"><div><small>SCORE</small><b id="sc">0</b></div><div><small>TIME</small><b id="tm">30</b></div><div><small>BEST</small><b id="bs">0</b></div></div>
+  <div class="bar"><i id="tb"></i></div>
+  <div class="field" id="field"></div>
+</div>
+<div class="ov" id="ov"><div class="card"><h2 id="ovT">Whack-a-Mole!</h2><p id="ovP">Tap the moles before they hide. You have 30 seconds.</p>
+  <div class="legend"><div><span id="lgM"></span>+1</div><div><span id="lgG"></span>+5</div><div><span id="lgB"></span>−5</div></div>
+  <button class="go" id="go">Start</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let sound=store.get('sl.sound',true),ac=null;
+function snd(){$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound)}
+$('snd').onclick=()=>{sound=!sound;store.set('sl.sound',sound);snd()};snd();
+function beep(seq,type='square',vol=.06){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let t=ac.currentTime;
+ for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
+
+const mole=(body,belly)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="62" rx="40" ry="42" fill="${body}"/><ellipse cx="50" cy="74" rx="24" ry="24" fill="${belly}"/><circle cx="35" cy="46" r="6" fill="#1a120b"/><circle cx="65" cy="46" r="6" fill="#1a120b"/><circle cx="37" cy="44" r="2" fill="#fff"/><circle cx="67" cy="44" r="2" fill="#fff"/><ellipse cx="50" cy="58" rx="9" ry="7" fill="#ff8fab"/><rect x="45" y="64" width="4" height="6" fill="#fff"/><rect x="51" y="64" width="4" height="6" fill="#fff"/><path d="M28 60h-14M28 64h-13M72 60h14M72 64h13" stroke="#1a120b" stroke-width="2"/></svg>`;
+const SVG={m:mole('#8a5a3b','#c79a72'),g:mole('#f2b705','#ffe38a'),b:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="62" r="34" fill="#2b2b33"/><rect x="42" y="22" width="16" height="14" rx="3" fill="#555"/><path d="M50 22q6-14 18-10" stroke="#8a6239" stroke-width="4" fill="none"/><circle cx="70" cy="11" r="6" fill="#ffb703"/><circle cx="70" cy="11" r="3" fill="#fff"/><circle cx="38" cy="52" r="7" fill="rgba(255,255,255,.25)"/></svg>`};
+$('lgM').innerHTML=SVG.m;$('lgG').innerHTML=SVG.g;$('lgB').innerHTML=SVG.b;
+const F=$('field');F.innerHTML=Array.from({length:9},(_,i)=>`<button class="hole" data-i="${i}" aria-label="Hole ${i+1}"><div class="m"></div></button>`).join('');
+const holes=[...F.children];
+let score=0,best=store.get('whack.best',0),state='ready',tEnd=0,timers=[],active=new Map();
+$('bs').textContent=best;
+function show(i,kind){const h=holes[i];if(active.has(i))return;h.classList.remove('hit');h.querySelector('.m').innerHTML=SVG[kind];h.classList.add('up');
+ const left=(tEnd-performance.now())/1000,stay=Math.max(.55,1.3-(30-left)*.025)*(kind==='g'?.7:1)*1000;
+ const tm=setTimeout(()=>{hide(i)},stay);active.set(i,{kind,tm})}
+function hide(i){const a=active.get(i);if(!a)return;clearTimeout(a.tm);active.delete(i);holes[i].classList.remove('up')}
+function spawn(){if(state!=='run')return;const left=(tEnd-performance.now())/1000;const free=holes.map((_,i)=>i).filter(i=>!active.has(i));
+ const n=left<10?2:1;for(let k=0;k<n&&free.length;k++){const i=free.splice(Math.random()*free.length|0,1)[0];const r=Math.random();show(i,r<.1?'g':r<.24&&left<26?'b':'m')}
+ timers.push(setTimeout(spawn,Math.max(380,900-(30-left)*18)))}
+function whack(i){if(state!=='run')return;const a=active.get(i);const h=holes[i];
+ if(!a){beep([[140,.04]],'sine',.04);return}
+ clearTimeout(a.tm);active.delete(i);h.classList.remove('up');h.classList.add('hit');
+ const pts=a.kind==='g'?5:a.kind==='b'?-5:1;score=Math.max(0,score+pts);$('sc').textContent=score;
+ const p=document.createElement('div');p.className='pop'+(pts<0?' neg':'');p.textContent=(pts>0?'+':'')+pts;h.appendChild(p);setTimeout(()=>p.remove(),600);
+ if(a.kind==='b'){beep([[120,.2],[80,.3]],'sawtooth',.07);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}else if(a.kind==='g')beep([[880,.06],[1175,.06],[1568,.12]],'square',.05);else beep([[600,.04],[300,.06]],'square',.06)}
+function start(){score=0;$('sc').textContent=0;state='run';$('ov').hidden=true;tEnd=performance.now()+30000;timers.forEach(clearTimeout);timers=[];[...active.keys()].forEach(hide);beep([[523,.08],[784,.12]]);spawn();tick()}
+function tick(){if(state!=='run')return;const left=Math.max(0,(tEnd-performance.now())/1000);$('tm').textContent=Math.ceil(left);$('tb').style.width=(left/30*100)+'%';if(left<=0)return end();requestAnimationFrame(tick)}
+function end(){state='over';timers.forEach(clearTimeout);[...active.keys()].forEach(hide);const rec=score>best;if(rec){best=score;store.set('whack.best',best);$('bs').textContent=best}
+ beep(rec?[[523,.1],[659,.1],[784,.1],[1047,.25]]:[[392,.15],[330,.15],[262,.3]]);$('ovT').textContent=rec?'New best!':"Time's up!";$('ovP').innerHTML=`You scored <b>${score}</b>. Best: <b>${best}</b>`;$('go').textContent='Play again';$('ov').hidden=false;$('go').focus()}
+F.addEventListener('pointerdown',e=>{const h=e.target.closest('.hole');if(h){e.preventDefault();whack(+h.dataset.i)}});
+const KEYS='qweasdzxc';const NUM=['7','8','9','4','5','6','1','2','3'];
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();let i=KEYS.indexOf(k);if(i<0)i=NUM.indexOf(e.key);if(i>=0&&state==='run'){e.preventDefault();whack(i)}});
+$('go').onclick=start;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')end()});
+}
+</script>
+</body>
+</html>

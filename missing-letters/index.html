@@ -11,12 +11,12 @@
 :root{color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
-body,body[data-skin=lagoon]{--bg:#0e6e7a;--card:#fdfaf3;--ink:#fff;--cink:#16323a;--acc:#ff6b4a;--soft:#cfe9ea;--ok:#1f9d6b;--bad:#e2413b;--tile:#e7f4f4}
+body,body[data-skin=lagoon]{--bg:#0e6e7a;--card:#fdfaf3;--ink:#fff;--cink:#16323a;--acc:#d9432a;--soft:#cfe9ea;--ok:#1f9d6b;--bad:#e2413b;--tile:#e7f4f4}
 body[data-skin=mono]{--bg:#fff;--card:#fff;--ink:#000;--cink:#000;--acc:#000;--soft:#ddd;--ok:#000;--bad:#000;--tile:#f2f2f2}
 body[data-skin=midnight]{--bg:#12122a;--card:#1f1f44;--ink:#e9e9ff;--cink:#e9e9ff;--acc:#ffd166;--soft:#34346a;--ok:#5be3a2;--bad:#ff6b81;--tile:#2a2a58}
 body[data-skin=pocket]{--bg:#8bac0f;--card:#9bbc0f;--ink:#0f380f;--cink:#0f380f;--acc:#306230;--soft:#7a9c0c;--ok:#0f380f;--bad:#0f380f;--tile:#8bac0f}
 body[data-skin=sunrise]{--bg:#ffb347;--card:#fff8ec;--ink:#3a1c00;--cink:#3a1c00;--acc:#d6336c;--soft:#ffe1b8;--ok:#2b8a3e;--bad:#c92a2a;--tile:#fff0d6}
-body[data-skin=grape]{--bg:#5b2a86;--card:#f6efff;--ink:#fff;--cink:#2d0f4a;--acc:#00c2a8;--soft:#e0cffa;--ok:#0b8f7a;--bad:#d6336c;--tile:#ece0fb}
+body[data-skin=grape]{--bg:#5b2a86;--card:#f6efff;--ink:#fff;--cink:#2d0f4a;--acc:#00806f;--soft:#e0cffa;--ok:#0b8f7a;--bad:#d6336c;--tile:#ece0fb}
 h1,h2,.f{font-family:Fredoka,Nunito,sans-serif}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -120,6 +120,7 @@ form .big{width:auto;padding:0 22px}
 .missed u{color:var(--bad);text-decoration-thickness:3px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row .big{flex:1 1 180px}
 .ghost{background:transparent;color:var(--cink);border:3px solid var(--soft)}
+body[data-skin] .big.ghost{color:var(--cink)}
 </style>
 <section id="res" class="card" hidden>
   <h2 id="rTitle">Nice spelling!</h2>

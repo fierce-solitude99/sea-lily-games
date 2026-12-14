@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ee">
+<title>Sudoku</title>
+<meta name="description" content="Fresh Sudoku puzzles with exactly one solution. Easy, medium and hard, with notes, undo, hints and mistake checking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f4ee;--ink:#1e2a44;--line:#1e2a44;--thin:#c9c3b6;--given:#1e2a44;--user:#2f6fde;--bad:#d6336c;--sel:#ffd6e3;--peer:#ece7dd;--same:#ffc2d4;--acc:#e0507a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:700 16px/1.3 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom))}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center}
+.top a{color:var(--ink);text-decoration:none}
+.sb{min-height:40px;padding:0 12px;border-radius:20px;background:var(--peer);font-size:14px}
+h1{margin:0;font:900 clamp(30px,9vw,40px)/1 Nunito,sans-serif}
+.lv{display:flex;gap:6px}
+.lv button{min-height:38px;padding:0 13px;border-radius:19px;background:var(--peer);font-size:14px}
+.lv button[aria-pressed=true]{background:var(--ink);color:#fff}
+.info{width:100%;display:flex;justify-content:space-between;font-size:14px;color:#55607a}
+.info b{color:var(--ink)}
+.grid{width:min(96vw,500px);aspect-ratio:1;display:grid;grid-template-columns:repeat(9,1fr);border:3px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.c{position:relative;display:grid;place-items:center;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);font-size:clamp(20px,6vw,30px);font-weight:700;color:var(--user);padding:0;aspect-ratio:1}
+.c:nth-child(9n){border-right:0}.c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2px solid var(--line)}
+.c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--line)}
+.c:nth-child(n+73){border-bottom:0}
+.c.g{color:var(--given);font-weight:900}
+.c.peer{background:var(--peer)}.c.same{background:var(--same)}.c.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--acc)}
+.c.bad{color:var(--bad)}.c.bad::after{content:"";position:absolute;left:18%;right:18%;bottom:12%;height:2px;background:var(--bad);border-radius:1px}
+.c.pop{animation:pop .25s}@keyframes pop{50%{transform:scale(1.15)}}
+.notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(8px,2.2vw,12px);font-weight:700;color:#6b7590;line-height:1}
+.notes span{display:grid;place-items:center}
+.tools{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tool{min-height:52px;border-radius:12px;background:var(--peer);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.tool b{font-size:20px;line-height:1}
+.tool[aria-pressed=true]{background:var(--ink);color:#fff}
+.pad{width:100%;display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.pad button{min-height:58px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px var(--peer);font-size:clamp(22px,6.5vw,30px);font-weight:800;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.pad button small{font-size:10px;color:#8a92a6;font-weight:700;margin-top:2px}
+.pad button.done{opacity:.25}
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(30,42,68,.45);z-index:5}
+.panel{background:#fff;border-radius:20px;padding:24px;text-align:center;max-width:320px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.panel h2{margin:0 0 6px;font-size:30px;color:var(--acc)}
+.go{min-height:48px;padding:0 22px;border-radius:24px;background:var(--acc);color:#fff;font-weight:900;margin-top:14px}
+.go.alt{background:var(--peer);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">← Sea Lily Games</a><button class="sb" id="snd" aria-pressed="true">Sound on</button></div>
+  <h1>Sudoku</h1>
+  <div class="lv" role="group" aria-label="Difficulty"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
+  <div class="info"><span>Mistakes <b id="mk">0</b></span><span>Time <b id="tm">0:00</b></span><span>Best <b id="bs">–</b></span></div>
+  <div class="grid" id="grid" role="grid" aria-label="Sudoku board"></div>
+  <div class="tools"><button class="tool" id="undo"><b>↶</b>Undo</button><button class="tool" id="erase"><b>⌫</b>Erase</button><button class="tool" id="notes" aria-pressed="false"><b>✎</b>Notes</button><button class="tool" id="hint"><b>💡</b>Hint</button></div>
+  <div class="pad" id="pad"></div>
+  <button class="go alt" id="newBtn" style="margin-top:4px">New puzzle</button>
+</div>
+<div class="ov" id="ov" hidden><div class="panel"><h2 id="ovT">Solved!</h2><div id="ovP"></div><button class="go" id="again">Next puzzle</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let sound=store.get('sl.sound',true),ac=null;
+function snd(){$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound)}
+$('snd').onclick=()=>{sound=!sound;store.set('sl.sound',sound);snd()};snd();
+function beep(seq,type='triangle',vol=.06){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let t=ac.currentTime;
+ for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
+
+// ---- generator: bitmask solver that counts solutions (stops at 2)
+const ROW=i=>i/9|0,COL=i=>i%9,BOX=i=>(ROW(i)/3|0)*3+(COL(i)/3|0);
+const PEERS=Array.from({length:81},(_,i)=>{const s=new Set();for(let j=0;j<81;j++)if(j!==i&&(ROW(j)===ROW(i)||COL(j)===COL(i)||BOX(j)===BOX(i)))s.add(j);return[...s]});
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function solve(g,limit,randomize){const r=new Array(9).fill(0),c=new Array(9).fill(0),b=new Array(9).fill(0);g=g.slice();
+ for(let i=0;i<81;i++)if(g[i]){const m=1<<g[i];if(r[ROW(i)]&m||c[COL(i)]&m||b[BOX(i)]&m)return{count:0};r[ROW(i)]|=m;c[COL(i)]|=m;b[BOX(i)]|=m}
+ let count=0,sol=null;
+ (function go(){let best=-1,bm=0,bc=10;for(let i=0;i<81;i++)if(!g[i]){const m=~(r[ROW(i)]|c[COL(i)]|b[BOX(i)])&0x3FE;let n=0;for(let x=m;x;x&=x-1)n++;if(n<bc){bc=n;best=i;bm=m;if(n<=1)break}}
+  if(best<0){count++;if(!sol)sol=g.slice();return count>=limit}
+  if(!bc)return false;const ds=[];for(let d=1;d<=9;d++)if(bm&(1<<d))ds.push(d);if(randomize)shuffle(ds);
+  for(const d of ds){const m=1<<d;g[best]=d;r[ROW(best)]|=m;c[COL(best)]|=m;b[BOX(best)]|=m;if(go())return true;g[best]=0;r[ROW(best)]&=~m;c[COL(best)]&=~m;b[BOX(best)]&=~m}return false})();
+ return{count,sol}}
+const TARGET={easy:38,medium:30,hard:25};
+function generate(diff){const full=solve(new Array(81).fill(0),1,true).sol;const p=full.slice();let clues=81;
+ for(const i of shuffle([...Array(81).keys()])){if(clues<=TARGET[diff])break;const v=p[i];p[i]=0;if(solve(p,2,false).count!==1)p[i]=v;else clues--}
+ return{puzzle:p,solution:full}}
+
+// ---- game state
+let diff=store.get('sdk.diff','easy'),G=null,sel=-1,notesMode=false,timer=0;
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s)%60).padStart(2,'0')}`;
+function fresh(){const{puzzle,solution}=generate(diff);G={diff,puzzle,solution,vals:puzzle.slice(),notes:Array.from({length:81},()=>[]),mistakes:0,elapsed:0,hist:[],done:false};sel=-1;save();render();startClock()}
+function save(){if(G)store.set('sdk.game',{...G,hist:G.hist.slice(-60)})}
+function load(){const s=store.get('sdk.game',null);if(s&&!s.done&&s.diff===diff&&s.puzzle){G=s;G.hist=G.hist||[];render();startClock()}else fresh()}
+let tStart=0;function startClock(){clearInterval(timer);tStart=performance.now()-G.elapsed*1000;timer=setInterval(()=>{if(G.done)return;G.elapsed=(performance.now()-tStart)/1000;$('tm').textContent=fmt(G.elapsed)},500)}
+function render(){document.querySelectorAll('.lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===diff));
+ const bs=store.get('sdk.best.'+diff,null);$('bs').textContent=bs?fmt(bs):'–';$('mk').textContent=G.mistakes;$('tm').textContent=fmt(G.elapsed);
+ const grid=$('grid');if(grid.children.length!==81)grid.innerHTML=Array.from({length:81},(_,i)=>`<button class="c" data-i="${i}" role="gridcell"></button>`).join('');
+ const sv=sel>=0?G.vals[sel]:0;
+ for(let i=0;i<81;i++){const e=grid.children[i],v=G.vals[i],given=G.puzzle[i]!==0;let cls='c'+(given?' g':'');
+  if(sel>=0){if(i===sel)cls+=' sel';else if(sv&&v===sv)cls+=' same';else if(ROW(i)===ROW(sel)||COL(i)===COL(sel)||BOX(i)===BOX(sel))cls+=' peer'}
+  if(v&&!given&&v!==G.solution[i])cls+=' bad';e.className=cls;
+  if(v)e.textContent=v;else if(G.notes[i].length)e.innerHTML=`<span class="notes">${[1,2,3,4,5,6,7,8,9].map(n=>`<span>${G.notes[i].includes(n)?n:''}</span>`).join('')}</span>`;else e.textContent='';
+  e.setAttribute('aria-label',`Row ${ROW(i)+1} column ${COL(i)+1}: ${v||'empty'}${given?' (given)':''}`)}
+ const counts=Array(10).fill(0);G.vals.forEach((v,i)=>{if(v&&v===G.solution[i])counts[v]++});
+ $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" class="${counts[n]>=9?'done':''}" aria-label="${n}">${n}<small>${9-counts[n]}</small></button>`).join('');
+ $('notes').setAttribute('aria-pressed',notesMode)}
+function push(i){G.hist.push({i,v:G.vals[i],n:G.notes[i].slice()})}
+function input(n){if(G.done||sel<0||G.puzzle[sel])return;
+ if(notesMode&&!G.vals[sel]){push(sel);const s=G.notes[sel];const k=s.indexOf(n);k>=0?s.splice(k,1):s.push(n);beep([[700,.03]],'sine',.04);save();render();return}
+ if(G.vals[sel]===n)return;push(sel);G.vals[sel]=n;G.notes[sel]=[];
+ if(n!==G.solution[sel]){G.mistakes++;beep([[180,.12]],'square',.04);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
+ else{for(const p of PEERS[sel]){const k=G.notes[p].indexOf(n);if(k>=0)G.notes[p].splice(k,1)}beep([[520+n*30,.05]]);const e=$('grid').children[sel];e.classList.remove('pop');void e.offsetWidth}
+ save();render();if(n===G.solution[sel])$('grid').children[sel].classList.add('pop');checkWin()}
+function checkWin(){if(G.vals.every((v,i)=>v===G.solution[i])){G.done=true;clearInterval(timer);const t=G.elapsed,k='sdk.best.'+diff,b=store.get(k,null);const rec=!b||t<b;if(rec)store.set(k,t);save();
+ beep([[523,.1],[659,.1],[784,.1],[1047,.3]]);$('ovT').textContent=rec?'New best time!':'Solved!';$('ovP').innerHTML=`${diff[0].toUpperCase()+diff.slice(1)} puzzle in <b>${fmt(t)}</b> with <b>${G.mistakes}</b> ${G.mistakes===1?'mistake':'mistakes'}.`;$('ov').hidden=false;$('again').focus()}}
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;sel=+c.dataset.i;render()});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)input(+b.dataset.n)});
+$('erase').onclick=()=>{if(sel<0||G.puzzle[sel]||G.done)return;if(!G.vals[sel]&&!G.notes[sel].length)return;push(sel);G.vals[sel]=0;G.notes[sel]=[];save();render()};
+$('undo').onclick=()=>{const h=G.hist.pop();if(!h)return;G.vals[h.i]=h.v;G.notes[h.i]=h.n;sel=h.i;save();render()};
+$('notes').onclick=()=>{notesMode=!notesMode;render()};
+$('hint').onclick=()=>{if(G.done)return;let i=sel>=0&&!G.puzzle[sel]&&G.vals[sel]!==G.solution[sel]?sel:-1;
+ if(i<0){const empty=[...Array(81).keys()].filter(j=>G.vals[j]!==G.solution[j]);if(!empty.length)return;i=empty[Math.random()*empty.length|0]}
+ sel=i;push(i);G.vals[i]=G.solution[i];G.notes[i]=[];for(const p of PEERS[i]){const k=G.notes[p].indexOf(G.vals[i]);if(k>=0)G.notes[p].splice(k,1)}G.elapsed+=15;tStart-=15000;beep([[880,.06],[1100,.08]]);save();render();checkWin()};
+document.querySelectorAll('.lv button').forEach(b=>b.onclick=()=>{if(b.dataset.d===diff)return;diff=b.dataset.d;store.set('sdk.diff',diff);fresh()});
+$('newBtn').onclick=fresh;$('again').onclick=()=>{$('ov').hidden=true;fresh()};
+addEventListener('keydown',e=>{if(!$('ov').hidden)return;if(/^[1-9]$/.test(e.key)){input(+e.key);return}
+ const mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key];if(mv){e.preventDefault();if(sel<0)sel=0;else{const n=sel+mv;if(n>=0&&n<81&&!(mv===1&&COL(sel)===8)&&!(mv===-1&&COL(sel)===0))sel=n}render();return}
+ if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){$('erase').click()}else if(e.key==='n'||e.key==='N'){notesMode=!notesMode;render()}else if((e.key==='z'||e.key==='Z')&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('undo').click()}});
+document.addEventListener('visibilitychange',()=>{if(!G)return;if(document.hidden){clearInterval(timer);save()}else if(!G.done)startClock()});
+load();
+}
+</script>
+</body>
+</html>

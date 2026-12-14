@@ -10,13 +10,9 @@ Three small browser games. They run on iPhone, Android and Windows in any modern
 
 ## Play
 
-After GitHub Pages is turned on (Settings → Pages → Deploy from branch → `main`), the games are at:
+Just click one of the links above. &uarr;
 
-- `https://<your-username>.github.io/sea-lily-games/that-game-quote-game/`
-- `https://<your-username>.github.io/sea-lily-games/night-typist/`
-- `https://<your-username>.github.io/sea-lily-games/missing-letters/`
-
-On a phone, use **Add to Home Screen** to get an app icon.
+On a phone, use **Add to Home Screen** to get an app icon once on the game page.
 
 ## Notes
 

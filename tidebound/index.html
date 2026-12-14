@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03203a">
+<title>Tidebound</title>
+<!-- app icon -->
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Tidebound">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- /app icon -->
+<meta name="description" content="Tidebound: a sea lily RPG. Guide Sera from a dimming reef down through a haunted wreck, the midnight trench and into the Drowned Inferno beneath the sea. Turn-based battles with animated attacks, a party of three, and a long journey.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#e6fbff;--soft:#9fc3cf;--panel:rgba(4,22,38,.92);--edge:#7fe3f0;--pink:#ff8fab;--gold:#ffd166;--bad:#ff6b6b;--good:#5bf0c8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#020a14;color:var(--ink);font:800 16px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.panel{background:var(--panel);border:2px solid rgba(127,227,240,.55);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* dialog */
+#dlg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(96vw,720px);min-height:120px;padding:14px 18px 14px;z-index:30;cursor:pointer}
+#dlgName{display:inline-block;margin:-30px 0 6px -4px;padding:3px 12px;border-radius:10px;background:var(--pink);color:#062a3a;font-size:15px;font-weight:900}
+#dlgText{font-size:clamp(16px,4.2vw,19px);font-weight:700;line-height:1.45;min-height:3em;white-space:pre-wrap}
+#dlgMore{position:absolute;right:14px;bottom:8px;color:var(--pink);animation:bob .8s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+/* choice menus */
+.menu{position:fixed;z-index:40;padding:8px;display:flex;flex-direction:column;gap:4px;max-height:70vh;overflow:auto}
+.menu .ttl{font-size:13px;color:var(--soft);padding:4px 10px 2px}
+.menu button{display:flex;justify-content:space-between;gap:14px;align-items:center;min-height:44px;padding:6px 14px;border-radius:10px;text-align:left;font-size:16px;font-weight:800}
+.menu button.sel{background:rgba(127,227,240,.22);box-shadow:inset 0 0 0 2px rgba(127,227,240,.6)}
+.menu button:disabled{opacity:.4;cursor:default}
+.menu button small{color:var(--soft);font-weight:700;font-size:13px;text-align:right}
+.menu .desc{font-size:13px;color:var(--soft);padding:2px 12px 6px;font-weight:700;min-height:1.4em}
+/* battle hud */
+#party{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(98vw,760px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;z-index:20}
+.pm{padding:6px 8px;border-radius:12px;background:var(--panel);border:2px solid rgba(127,227,240,.3);font-size:13px}
+.pm.act{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,209,102,.3)}
+.pm.ko{opacity:.45}
+.pm b{font-size:15px}
+.pm .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}
+.pm .bar i{display:block;height:100%;transition:width .35s}
+.pm .hp i{background:linear-gradient(90deg,#5bf0c8,#2fae8f)}.pm .mp i{background:linear-gradient(90deg,#7fb8ff,#6c5bff)}
+.pm .nums{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;margin-top:1px}
+.pm .st{color:var(--gold);font-size:11px;min-height:1em}
+#log{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));padding:6px 14px;border-radius:12px;background:rgba(4,22,38,.82);font-size:15px;z-index:20;max-width:92vw;text-align:center;pointer-events:none}
+/* overworld hud */
+#hud{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:10}
+#area{padding:5px 12px;border-radius:12px;background:rgba(4,22,38,.7);font-size:14px}
+#menuBtn{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:22px;background:rgba(4,22,38,.8);border:2px solid rgba(127,227,240,.5)}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);text-align:center;z-index:25;pointer-events:none;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+#toast b{display:block;font:900 clamp(26px,7vw,40px)/1.1 Cinzel,Georgia,serif;letter-spacing:1px}
+#toast span{font-size:14px;color:var(--pink)}
+/* touch controls */
+#pad{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:150px;height:150px;z-index:15}
+#pad button{position:absolute;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.25);font-size:18px}
+#pad .u{left:49px;top:0}#pad .d{left:49px;bottom:0}#pad .l{left:0;top:49px}#pad .r{right:0;top:49px}
+#ab{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:flex-end;z-index:15}
+#ab button{width:64px;height:64px;border-radius:50%;background:rgba(255,143,171,.35);border:2px solid rgba(255,214,227,.6);font-size:20px;font-weight:900}
+#ab .bB{width:52px;height:52px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);margin-bottom:24px}
+@media (hover:hover) and (pointer:fine){#pad,#ab{display:none}}
+/* full screens */
+.full{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,rgba(11,79,108,.9),rgba(2,8,18,.97))}
+.full h1{margin:0;font:900 clamp(46px,13vw,84px)/1 Cinzel,Georgia,serif;letter-spacing:2px;color:#fff;text-shadow:0 0 30px rgba(127,227,240,.5),3px 3px 0 rgba(255,79,139,.5)}
+.full .sub{margin:10px 0 26px;color:var(--soft);font-size:16px;max-width:520px}
+.big{display:block;width:min(80vw,320px);min-height:54px;margin:8px auto;border-radius:27px;font-size:18px;font-weight:900;background:var(--pink);color:#062a3a;box-shadow:0 5px 0 #d94f80}
+.big.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.big:active{transform:translateY(3px)}
+.story{max-width:560px;font:700 clamp(17px,4.4vw,21px)/1.6 Nunito,sans-serif;color:#e6fbff;white-space:pre-line}
+.back{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;color:var(--soft);text-decoration:none;font-size:15px;z-index:60}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(96vw,640px)}
+.stat .pm{font-size:13px;text-align:left}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:45;transition:opacity .35s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Tidebound game view"></canvas>
+<div id="hud" hidden><div id="area"></div><button id="menuBtn" aria-label="Open menu">☰ Menu</button></div>
+<div id="toast"></div>
+<div id="log" hidden></div>
+<div id="party" hidden></div>
+<div id="dlg" class="panel" hidden role="dialog" aria-live="polite"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgMore">▼</div></div>
+<div id="pad" hidden aria-label="Direction pad"><button class="u" data-k="up" aria-label="Up">▲</button><button class="l" data-k="left" aria-label="Left">◀</button><button class="r" data-k="right" aria-label="Right">▶</button><button class="d" data-k="down" aria-label="Down">▼</button></div>
+<div id="ab" hidden><button class="bB" data-k="b" aria-label="Back">B</button><button data-k="a" aria-label="Action">A</button></div>
+<div id="fade"></div>
+<div id="screens"></div>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="battle.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>

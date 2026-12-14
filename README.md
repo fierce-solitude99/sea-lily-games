@@ -4,6 +4,7 @@ A whole sea of games to check out! Free browser games from Sea Lily Games. They 
 
 | Game | What it is |
 | --- | --- |
+| [Tidebound](tidebound/) | **A three-hour RPG.** Sera follows the Great Lily's stolen light from her reef down into the Drowned Inferno. Turn-based battles, three party members, six bosses, autosave at lily shrines. |
 | [Deep Bloom](deep-bloom/) | **The Sea Lily game.** Sink through the ocean zones, catch plankton, dodge predators and bloom on the seafloor. New daily dive every day. |
 | [THAT Game Quote Game](that-game-quote-game/) | Guess who said a video game quote, which game it's from, or the missing word. Laid back, Timed and Speed run modes, 10 themes, chiptune music, and secrets on the controller icon. |
 | [Night Typist](night-typist/) | Typing speed trainer using passages from Bram Stoker's *Dracula*, or any text you paste in. |
